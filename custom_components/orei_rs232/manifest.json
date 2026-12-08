@@ -1,0 +1,23 @@
+{
+  "domain": "orei_rs232",
+  "name": "OREI RS-232",
+  "after_dependencies": [
+    "esphome"
+  ],
+  "codeowners": [
+    "@chrisbertsch"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "usb"
+  ],
+  "documentation": "https://github.com/chrisbertsch/ha_orei_rs232",
+  "integration_type": "device",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/chrisbertsch/ha_orei_rs232/issues",
+  "loggers": [
+    "custom_components.orei_rs232.pyorei"
+  ],
+  "requirements": [],
+  "version": "0.1.0"
+}

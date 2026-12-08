@@ -1,0 +1,19 @@
+services:
+  homeassistant:
+    container_name: ha-orei-rs232-dev
+    image: ghcr.io/home-assistant/home-assistant:2026.11.3
+    volumes:
+      - ha_config:/config
+      - ./configuration.yaml:/config/configuration.yaml:ro
+      - ../custom_components/orei_rs232:/config/custom_components/orei_rs232
+      - /etc/localtime:/etc/localtime:ro
+    # To test with a local USB-to-RS-232 adapter, pass it through, e.g.:
+    # devices:
+    #   - /dev/ttyUSB0:/dev/ttyUSB0
+    ports:
+      - "8123:8123"
+    restart: unless-stopped
+
+volumes:
+  ha_config:
+    name: ha-orei-rs232-dev-config

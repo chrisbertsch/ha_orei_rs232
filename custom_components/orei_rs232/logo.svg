@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- Generic 4-window multiviewer: a display showing a 2x2 grid with HDMI-style inputs below. -->
+  <!-- Display bezel -->
+  <rect x="16" y="28" width="224" height="148" rx="14" fill="#263238"/>
+  <!-- Screen -->
+  <rect x="28" y="40" width="200" height="124" rx="6" fill="#102027"/>
+  <!-- Windows -->
+  <rect x="34" y="46" width="91" height="53" rx="4" fill="#039be5"/>
+  <rect x="131" y="46" width="91" height="53" rx="4" fill="#43a047"/>
+  <rect x="34" y="105" width="91" height="53" rx="4" fill="#fb8c00"/>
+  <rect x="131" y="105" width="91" height="53" rx="4" fill="#8e24aa"/>
+  <!-- Window highlights -->
+  <path d="M44 88 l18 -22 l14 14 l10 -10 l29 18 z" fill="#b3e5fc" opacity="0.9"/>
+  <circle cx="176" cy="72" r="14" fill="#c8e6c9" opacity="0.9"/>
+  <rect x="48" y="122" width="63" height="7" rx="3.5" fill="#ffe0b2" opacity="0.9"/>
+  <rect x="48" y="135" width="42" height="7" rx="3.5" fill="#ffe0b2" opacity="0.9"/>
+  <polygon points="166,118 166,146 190,132" fill="#e1bee7" opacity="0.9"/>
+  <!-- Stand -->
+  <rect x="116" y="176" width="24" height="18" fill="#37474f"/>
+  <!-- Switcher box with four HDMI ports -->
+  <rect x="40" y="194" width="176" height="40" rx="8" fill="#37474f"/>
+  <g fill="#cfd8dc">
+    <path d="M56 206 h28 v10 l-4 5 h-20 l-4 -5 z"/>
+    <path d="M96 206 h28 v10 l-4 5 h-20 l-4 -5 z"/>
+    <path d="M136 206 h28 v10 l-4 5 h-20 l-4 -5 z"/>
+    <path d="M176 206 h28 v10 l-4 5 h-20 l-4 -5 z"/>
+  </g>
+</svg>

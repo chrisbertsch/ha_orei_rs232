@@ -1,0 +1,4 @@
+# HA config lives in the ha-orei-rs232-dev-config Docker volume — nothing to commit here.
+# config/ is kept as an empty placeholder so git tracks the directory.
+config/*
+!config/.gitkeep

@@ -1,0 +1,60 @@
+{
+  "entity": {
+    "select": {
+      "multiview": {
+        "default": "mdi:view-grid"
+      },
+      "audio_source": {
+        "default": "mdi:speaker"
+      },
+      "window_input": {
+        "default": "mdi:video-input-hdmi"
+      },
+      "pip_position": {
+        "default": "mdi:picture-in-picture-top-right"
+      },
+      "pip_size": {
+        "default": "mdi:resize"
+      },
+      "output_resolution": {
+        "default": "mdi:monitor-screenshot"
+      },
+      "output_hdcp": {
+        "default": "mdi:shield-key"
+      },
+      "input_edid": {
+        "default": "mdi:information-outline"
+      },
+      "window_border_color": {
+        "default": "mdi:palette"
+      }
+    },
+    "switch": {
+      "auto_switch": {
+        "default": "mdi:swap-horizontal"
+      },
+      "window_border": {
+        "default": "mdi:border-outside"
+      },
+      "window_source_osd": {
+        "default": "mdi:label-outline"
+      }
+    },
+    "number": {
+      "volume": {
+        "default": "mdi:volume-high"
+      }
+    }
+  },
+  "services": {
+    "send_command": {
+      "service": "mdi:console"
+    },
+    "set_pip_window": {
+      "service": "mdi:picture-in-picture-bottom-right"
+    },
+    "set_layout": {
+      "service": "mdi:view-dashboard-edit"
+    }
+  }
+}

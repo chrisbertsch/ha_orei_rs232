@@ -1,0 +1,68 @@
+name: Model request
+description: Ask for support for another OREI switcher or multiviewer.
+title: "Model request: "
+labels: ["model request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        New models are added by describing their RS-232 commands, so the most useful thing you can give is
+        the device's own output. You can capture it in either of two ways:
+
+        - **From Home Assistant:** set the integration up with the closest listed model, then run
+          *Developer tools → Actions → `orei_rs232.send_command`* with `listen: 3` and copy the `response` lines.
+        - **From a serial terminal** (115200 8N1 unless the manual says otherwise): type each command, including the `!`.
+  - type: input
+    id: model
+    attributes:
+      label: Model number
+      description: As printed on the device, e.g. UHD-401MV, BK-404, UHD-801MV.
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Product page or manual
+      description: A link to the product page or the PDF manual, if you have one.
+  - type: input
+    id: io
+    attributes:
+      label: Inputs and outputs
+      description: For example "4 in, 1 out, quad multiview" or "4×4 matrix".
+    validations:
+      required: true
+  - type: textarea
+    id: type
+    attributes:
+      label: Output of `r type!` and `r fw version!`
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: help
+    attributes:
+      label: Output of `help!`
+      description: The full list, not a summary. It often shows commands the manual leaves out.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: replies
+    attributes:
+      label: Replies to a few queries
+      description: |
+        Paste what the device answers to whichever of these it supports, plus any others from `help!` you care about:
+        `r power!`, `r in source!`, `r multiview!`, `r window 0 in!`, `r output audio!`, `r output audio vol!`,
+        `r output audio mute!`, `r output res!`. Also include anything the device prints on its own, e.g. at power-on.
+      render: text
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else
+      description: Which features matter most to you, odd behaviour you've noticed, etc.
+  - type: checkboxes
+    id: testing
+    attributes:
+      label: Testing
+      options:
+        - label: I can test a development version on my device.

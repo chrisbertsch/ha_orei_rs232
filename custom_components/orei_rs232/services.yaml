@@ -1,0 +1,154 @@
+send_command:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: orei_rs232
+    command:
+      required: true
+      example: "r fw version!"
+      selector:
+        text:
+    listen:
+      default: 1
+      selector:
+        number:
+          min: 0
+          max: 10
+          step: 0.1
+          unit_of_measurement: s
+
+set_pip_window:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: orei_rs232
+    left:
+      required: true
+      example: 65
+      selector:
+        number:
+          min: 1
+          max: 100
+          unit_of_measurement: "%"
+          mode: slider
+    top:
+      required: true
+      example: 5
+      selector:
+        number:
+          min: 1
+          max: 100
+          unit_of_measurement: "%"
+          mode: slider
+    width:
+      required: true
+      example: 30
+      selector:
+        number:
+          min: 1
+          max: 100
+          unit_of_measurement: "%"
+          mode: slider
+    height:
+      required: true
+      example: 30
+      selector:
+        number:
+          min: 1
+          max: 100
+          unit_of_measurement: "%"
+          mode: slider
+
+set_layout:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: orei_rs232
+    mode:
+      example: quad
+      selector:
+        select:
+          translation_key: layout_mode
+          options:
+            - "single"
+            - "pip"
+            - "pbp"
+            - "triple"
+            - "quad"
+    window_1:
+      example: "Apple TV"
+      selector:
+        text:
+    window_2:
+      example: "Cameras"
+      selector:
+        text:
+    window_3:
+      example: "PC"
+      selector:
+        text:
+    window_4:
+      example: "Cable"
+      selector:
+        text:
+    audio:
+      example: "Apple TV"
+      selector:
+        text:
+    layout:
+      example: "1"
+      selector:
+        select:
+          options:
+            - "1"
+            - "2"
+            - "3"
+    aspect:
+      selector:
+        select:
+          translation_key: layout_aspect
+          options:
+            - "full_screen"
+            - "16_9"
+    borders:
+      selector:
+        boolean:
+    border_color:
+      selector:
+        select:
+          translation_key: layout_color
+          options:
+            - "black"
+            - "red"
+            - "green"
+            - "blue"
+            - "yellow"
+            - "magenta"
+            - "cyan"
+            - "white"
+            - "gray"
+    pip_position:
+      selector:
+        select:
+          translation_key: layout_pip_position
+          options:
+            - "left_top"
+            - "left_bottom"
+            - "right_top"
+            - "right_bottom"
+            - "custom"
+    pip_size:
+      selector:
+        select:
+          translation_key: layout_pip_size
+          options:
+            - "small"
+            - "middle"
+            - "large"
+            - "custom"
