@@ -51,8 +51,10 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add custom_components/orei_rs232/manifest.json
-          git commit -m "Release v${{ inputs.version }}"
-          git push
+          if ! git diff --cached --quiet; then
+            git commit -m "Release v${{ inputs.version }}"
+            git push
+          fi
 
       - name: Create and push tag
         run: |
