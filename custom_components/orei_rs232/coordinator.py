@@ -11,6 +11,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 
 from .const import (
     CONF_INPUT_PREFIX,
+    CONF_PRESETS,
     CONF_SCAN_INTERVAL,
     DEFAULT_SCAN_INTERVAL,
     DOMAIN,
@@ -70,6 +71,44 @@ class OreiCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             return int(lowered)
         raise ValueError(f"Unknown input {text!r}")
 
+    @property
+    def presets(self) -> dict[str, dict[str, Any]]:
+        """Return the saved layouts, in the JSON form stored in the options."""
+        return self.config_entry.options.get(CONF_PRESETS, {})
+
+    @property
+    def active_preset(self) -> str | None:
+        """Return the first saved layout the device currently shows."""
+        if not self.device.power:
+            return None
+        current = _to_json(self.device.layout_snapshot())
+        for name, preset in self.presets.items():
+            if all(current.get(key) == value for key, value in preset.items()):
+                return name
+        return None
+
+    def save_preset(self, name: str) -> None:
+        """Store the current layout under ``name`` (replacing one of that name)."""
+        layout = _to_json(self.device.layout_snapshot())
+        self._write_presets({**self.presets, name: layout})
+
+    def delete_preset(self, name: str) -> None:
+        """Remove a saved layout."""
+        presets = dict(self.presets)
+        if presets.pop(name, None) is None:
+            raise KeyError(name)
+        self._write_presets(presets)
+
+    def _write_presets(self, presets: dict[str, dict[str, Any]]) -> None:
+        self.hass.config_entries.async_update_entry(
+            self.config_entry,
+            options={**self.config_entry.options, CONF_PRESETS: presets},
+        )
+
+    async def apply_preset(self, name: str) -> None:
+        """Restore a saved layout."""
+        await self.device.set_layout(**_from_json(self.presets[name]))
+
     def set_scan_interval(self, seconds: int) -> None:
         """Change the poll interval (takes effect from the next poll)."""
         self.update_interval = timedelta(seconds=seconds)
@@ -127,3 +166,18 @@ class OreiCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         if full and self.device.power and not self.device.booting:
             self._full_pending = False
         return state
+
+
+# Per-window values are {window: value}; JSON (the options) needs string keys.
+def _to_json(layout: dict[str, Any]) -> dict[str, Any]:
+    return {
+        key: {str(k): v for k, v in value.items()} if isinstance(value, dict) else value
+        for key, value in layout.items()
+    }
+
+
+def _from_json(layout: dict[str, Any]) -> dict[str, Any]:
+    return {
+        key: {int(k): v for k, v in value.items()} if isinstance(value, dict) else value
+        for key, value in layout.items()
+    }

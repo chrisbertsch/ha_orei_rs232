@@ -27,6 +27,9 @@
       },
       "window_border_color": {
         "default": "mdi:palette"
+      },
+      "layout_preset": {
+        "default": "mdi:view-dashboard-variant"
       }
     },
     "switch": {
@@ -44,6 +47,11 @@
       "volume": {
         "default": "mdi:volume-high"
       }
+    },
+    "button": {
+      "swap_windows": {
+        "default": "mdi:swap-horizontal-bold"
+      }
     }
   },
   "services": {
@@ -55,6 +63,15 @@
     },
     "set_layout": {
       "service": "mdi:view-dashboard-edit"
+    },
+    "swap_windows": {
+      "service": "mdi:swap-horizontal-bold"
+    },
+    "save_preset": {
+      "service": "mdi:content-save"
+    },
+    "delete_preset": {
+      "service": "mdi:delete"
     }
   }
 }

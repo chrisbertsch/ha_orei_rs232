@@ -1,0 +1,497 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "El dispositivo ya está configurado",
+      "reconfigure_successful": "La reconfiguración se realizó correctamente"
+    },
+    "error": {
+      "cannot_connect": "No se pudo abrir el puerto serie",
+      "no_response": "El puerto serie se abrió, pero el dispositivo no respondió. Comprueba el cableado (TX/RX/GND), la velocidad en baudios y que el dispositivo tenga alimentación.",
+      "unknown": "Error inesperado"
+    },
+    "step": {
+      "user": {
+        "description": "Conéctate a un conmutador o multivisor OREI por RS-232. El puerto puede ser un adaptador USB local o un proxy serie de ESPHome.",
+        "data": {
+          "model": "Modelo",
+          "device": "Puerto serie",
+          "baudrate": "Velocidad en baudios"
+        },
+        "data_description": {
+          "model": "Determina qué comandos y entidades están disponibles",
+          "device": "El puerto serie al que está conectado el puerto RS-232 del dispositivo",
+          "baudrate": "Debe coincidir con el ajuste del dispositivo (115200 por defecto)"
+        }
+      },
+      "reconfigure": {
+        "description": "Cambia los ajustes de conexión del {model}.",
+        "data": {
+          "device": "Puerto serie",
+          "baudrate": "Velocidad en baudios"
+        },
+        "data_description": {
+          "device": "El puerto serie al que está conectado el puerto RS-232 del dispositivo",
+          "baudrate": "Debe coincidir con el ajuste del dispositivo"
+        }
+      }
+    }
+  },
+  "entity": {
+    "select": {
+      "multiview": {
+        "name": "Modo de visualización",
+        "state": {
+          "single": "Pantalla única",
+          "pip": "Imagen en imagen",
+          "pbp": "Imagen junto a imagen",
+          "triple": "Vista triple",
+          "quad": "Vista cuádruple"
+        }
+      },
+      "audio_source": {
+        "name": "Fuente de audio",
+        "state": {
+          "follow_window_1": "Seguir la ventana 1",
+          "hdmi_1": "HDMI 1",
+          "hdmi_2": "HDMI 2",
+          "hdmi_3": "HDMI 3",
+          "hdmi_4": "HDMI 4"
+        }
+      },
+      "window_input": {
+        "name": "Fuente de la ventana {index}",
+        "state": {
+          "hdmi_1": "HDMI 1",
+          "hdmi_2": "HDMI 2",
+          "hdmi_3": "HDMI 3",
+          "hdmi_4": "HDMI 4"
+        }
+      },
+      "pip_position": {
+        "name": "Posición de PIP",
+        "state": {
+          "left_top": "Arriba a la izquierda",
+          "left_bottom": "Abajo a la izquierda",
+          "right_top": "Arriba a la derecha",
+          "right_bottom": "Abajo a la derecha",
+          "custom": "Personalizado"
+        }
+      },
+      "pip_size": {
+        "name": "Tamaño de PIP",
+        "state": {
+          "small": "Pequeño",
+          "middle": "Mediano",
+          "large": "Grande",
+          "custom": "Personalizado"
+        }
+      },
+      "pbp_mode": {
+        "name": "Disposición PBP",
+        "state": {
+          "mode_1": "Modo 1",
+          "mode_2": "Modo 2"
+        }
+      },
+      "pbp_aspect": {
+        "name": "Relación de aspecto PBP",
+        "state": {
+          "full_screen": "Pantalla completa",
+          "16_9": "16:9"
+        }
+      },
+      "triple_mode": {
+        "name": "Disposición de vista triple",
+        "state": {
+          "mode_1": "Modo 1",
+          "mode_2": "Modo 2"
+        }
+      },
+      "triple_aspect": {
+        "name": "Relación de aspecto de vista triple",
+        "state": {
+          "full_screen": "Pantalla completa",
+          "16_9": "16:9"
+        }
+      },
+      "quad_mode": {
+        "name": "Disposición de vista cuádruple",
+        "state": {
+          "mode_1": "Modo 1",
+          "mode_2": "Modo 2",
+          "mode_3": "Modo 3"
+        }
+      },
+      "quad_aspect": {
+        "name": "Relación de aspecto de vista cuádruple",
+        "state": {
+          "full_screen": "Pantalla completa",
+          "16_9": "16:9"
+        }
+      },
+      "output_resolution": {
+        "name": "Resolución de salida",
+        "state": {
+          "auto": "Automático",
+          "4096x2160p60": "4096x2160 60Hz",
+          "4096x2160p50": "4096x2160 50Hz",
+          "3840x2160p60": "3840x2160 60Hz",
+          "3840x2160p50": "3840x2160 50Hz",
+          "3840x2160p30": "3840x2160 30Hz",
+          "3840x2160p25": "3840x2160 25Hz",
+          "1920x1200p60_rb": "1920x1200 60Hz RB",
+          "1920x1080p60": "1920x1080 60Hz",
+          "1920x1080p50": "1920x1080 50Hz",
+          "1360x768p60": "1360x768 60Hz",
+          "1280x800p60": "1280x800 60Hz",
+          "1280x720p60": "1280x720 60Hz",
+          "1280x720p50": "1280x720 50Hz",
+          "1024x768p60": "1024x768 60Hz"
+        }
+      },
+      "output_hdcp": {
+        "name": "HDCP de salida",
+        "state": {
+          "hdcp_1_4": "HDCP 1.4",
+          "hdcp_2_2": "HDCP 2.2",
+          "off": "Desactivado"
+        }
+      },
+      "output_vka": {
+        "name": "Pantalla sin señal",
+        "state": {
+          "black": "Negro",
+          "blue": "Azul"
+        }
+      },
+      "output_itc": {
+        "name": "Tipo de contenido de salida",
+        "state": {
+          "video": "Vídeo",
+          "pc": "PC"
+        }
+      },
+      "input_edid": {
+        "name": "EDID de entrada",
+        "state": {
+          "auto": "Automático",
+          "4k60_stereo": "4K60 4:4:4, estéreo",
+          "4k60_5_1": "4K60 4:4:4, Dolby/DTS 5.1",
+          "4k60_7_1": "4K60 4:4:4, audio HD 7.1",
+          "4k30_stereo": "4K30 4:4:4, estéreo",
+          "4k30_5_1": "4K30 4:4:4, Dolby/DTS 5.1",
+          "4k30_7_1": "4K30 4:4:4, audio HD 7.1",
+          "1080p_stereo": "1080p, estéreo",
+          "1080p_5_1": "1080p, Dolby/DTS 5.1",
+          "1080p_7_1": "1080p, audio HD 7.1",
+          "1920x1200_stereo": "1920x1200, estéreo",
+          "1680x1050_stereo": "1680x1050, estéreo",
+          "1600x1200_stereo": "1600x1200, estéreo",
+          "1440x900_stereo": "1440x900, estéreo",
+          "1360x768_stereo": "1360x768, estéreo",
+          "1280x1024_stereo": "1280x1024, estéreo",
+          "1024x768_stereo": "1024x768, estéreo",
+          "720p_stereo": "720p, estéreo",
+          "copy_output": "Copiar de la salida HDMI"
+        }
+      },
+      "window_border_color": {
+        "name": "Color del borde de la ventana {index}",
+        "state": {
+          "black": "Negro",
+          "red": "Rojo",
+          "green": "Verde",
+          "blue": "Azul",
+          "yellow": "Amarillo",
+          "magenta": "Magenta",
+          "cyan": "Cian",
+          "white": "Blanco",
+          "gray": "Gris"
+        }
+      },
+      "layout_preset": {
+        "name": "Preajuste de disposición"
+      }
+    },
+    "switch": {
+      "auto_switch": {
+        "name": "Conmutación automática"
+      },
+      "window_border": {
+        "name": "Borde de la ventana {index}"
+      },
+      "window_source_osd": {
+        "name": "Etiquetas de fuente de las ventanas"
+      }
+    },
+    "number": {
+      "volume": {
+        "name": "Volumen"
+      }
+    },
+    "button": {
+      "swap_windows": {
+        "name": "Intercambiar ventanas 1 y 2"
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "Error al conectar con el dispositivo OREI en {port}: {error}"
+    },
+    "update_failed": {
+      "message": "Error al comunicarse con el dispositivo OREI: {error}"
+    },
+    "command_failed": {
+      "message": "El dispositivo OREI no aceptó el comando: {error}"
+    },
+    "entry_not_loaded": {
+      "message": "El dispositivo OREI seleccionado no está cargado"
+    },
+    "invalid_pip_window": {
+      "message": "Ventana PIP no válida: {error}"
+    },
+    "invalid_layout": {
+      "message": "Disposición no válida: {error}"
+    },
+    "preset_device_off": {
+      "message": "Enciende el dispositivo OREI antes de guardar un preajuste de disposición"
+    },
+    "unknown_preset": {
+      "message": "No hay ningún preajuste de disposición llamado {name}"
+    }
+  },
+  "services": {
+    "send_command": {
+      "name": "Enviar comando",
+      "description": "Envía un comando RS-232 sin procesar a un dispositivo OREI y devuelve las líneas con las que responde.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Dispositivo",
+          "description": "El dispositivo OREI al que enviar el comando."
+        },
+        "command": {
+          "name": "Comando",
+          "description": "Texto del comando, por ejemplo 'r fw version!'. Si falta el '!' final, se añade."
+        },
+        "listen": {
+          "name": "Tiempo de escucha",
+          "description": "Durante cuánto tiempo se recogen las líneas de respuesta."
+        }
+      }
+    },
+    "set_pip_window": {
+      "name": "Establecer ventana PIP personalizada",
+      "description": "Establece el tamaño y la posición de la ventana de imagen en imagen, en porcentaje de la pantalla, y cambia el PIP a la ventana personalizada. El modo de visualización debe ser PIP. Izquierda + ancho y arriba + alto no pueden superar 101.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Dispositivo",
+          "description": "El dispositivo OREI."
+        },
+        "left": {
+          "name": "Izquierda",
+          "description": "Inicio horizontal de la ventana, en porcentaje del ancho de la pantalla."
+        },
+        "top": {
+          "name": "Arriba",
+          "description": "Inicio vertical de la ventana, en porcentaje del alto de la pantalla."
+        },
+        "width": {
+          "name": "Ancho",
+          "description": "Ancho de la ventana, en porcentaje del ancho de la pantalla."
+        },
+        "height": {
+          "name": "Alto",
+          "description": "Alto de la ventana, en porcentaje del alto de la pantalla."
+        }
+      }
+    },
+    "set_layout": {
+      "name": "Establecer disposición",
+      "description": "Establece el modo de visualización y la disposición multivista en un solo paso. Solo se envían los valores que difieren del estado actual. Omite un campo para mantener su valor actual.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Dispositivo",
+          "description": "El dispositivo OREI."
+        },
+        "mode": {
+          "name": "Modo de visualización",
+          "description": "Pantalla única, imagen en imagen, imagen junto a imagen, vista triple o cuádruple."
+        },
+        "window_1": {
+          "name": "Ventana 1",
+          "description": "Entrada de la ventana 1: un número (1-4), HDMI 1 o un nombre de entrada de las opciones."
+        },
+        "window_2": {
+          "name": "Ventana 2",
+          "description": "Entrada de la ventana 2: un número (1-4), HDMI 2 o un nombre de entrada de las opciones."
+        },
+        "window_3": {
+          "name": "Ventana 3",
+          "description": "Entrada de la ventana 3: un número (1-4), HDMI 3 o un nombre de entrada de las opciones."
+        },
+        "window_4": {
+          "name": "Ventana 4",
+          "description": "Entrada de la ventana 4: un número (1-4), HDMI 4 o un nombre de entrada de las opciones."
+        },
+        "audio": {
+          "name": "Fuente de audio",
+          "description": "follow_window_1 o una entrada (número, HDMI n o nombre)."
+        },
+        "layout": {
+          "name": "Disposición",
+          "description": "Distribución de ventanas en modo PBP, triple o cuádruple: 1, 2 (o 3 en cuádruple)."
+        },
+        "aspect": {
+          "name": "Relación de aspecto",
+          "description": "Relación de aspecto de las ventanas en modo PBP, triple o cuádruple."
+        },
+        "borders": {
+          "name": "Bordes",
+          "description": "Activa o desactiva el borde de todas las ventanas del modo."
+        },
+        "border_color": {
+          "name": "Color del borde",
+          "description": "Color del borde de todas las ventanas del modo (los bordes deben estar activados)."
+        },
+        "pip_position": {
+          "name": "Posición de PIP",
+          "description": "Posición de la ventana PIP."
+        },
+        "pip_size": {
+          "name": "Tamaño de PIP",
+          "description": "Tamaño de la ventana PIP."
+        }
+      }
+    },
+    "swap_windows": {
+      "name": "Intercambiar ventanas",
+      "description": "Intercambia las fuentes de dos ventanas multivista, por ejemplo para pasar la fuente de imagen en imagen a la pantalla principal. Ambas ventanas deben existir en el modo de visualización actual.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Dispositivo",
+          "description": "El dispositivo OREI."
+        },
+        "first": {
+          "name": "Primera ventana",
+          "description": "Número de ventana (1 por defecto, la ventana principal)."
+        },
+        "second": {
+          "name": "Segunda ventana",
+          "description": "Número de ventana (2 por defecto)."
+        }
+      }
+    },
+    "save_preset": {
+      "name": "Guardar preajuste de disposición",
+      "description": "Guarda con un nombre lo que se ve ahora en pantalla (modo de visualización, fuentes de las ventanas, fuente de audio, disposición, relación de aspecto, bordes y ajustes de PIP). Recupéralo con el selector «Preajuste de disposición». Un preajuste con el mismo nombre se reemplaza.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Dispositivo",
+          "description": "El dispositivo OREI."
+        },
+        "name": {
+          "name": "Nombre",
+          "description": "Nombre del preajuste."
+        }
+      }
+    },
+    "delete_preset": {
+      "name": "Eliminar preajuste de disposición",
+      "description": "Elimina un preajuste de disposición guardado.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Dispositivo",
+          "description": "El dispositivo OREI."
+        },
+        "name": {
+          "name": "Nombre",
+          "description": "Nombre del preajuste que se eliminará."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Sondeo",
+        "description": "Home Assistant lee periódicamente el estado del dispositivo porque este no informa de los cambios hechos con su mando IR o el panel frontal. Los cambios hechos desde Home Assistant siempre aparecen al instante. Los nombres de entrada los usa el reproductor multimedia y los acepta la acción «Establecer disposición»; deja un nombre vacío para mantener «HDMI n».",
+        "data": {
+          "scan_interval": "Intervalo de sondeo",
+          "input_1": "Nombre de HDMI 1",
+          "input_2": "Nombre de HDMI 2",
+          "input_3": "Nombre de HDMI 3",
+          "input_4": "Nombre de HDMI 4",
+          "presets": "Preajustes de disposición"
+        },
+        "data_description": {
+          "scan_interval": "Con qué frecuencia se lee el estado del dispositivo. Los intervalos más cortos detectan antes los cambios hechos con el mando.",
+          "presets": "Desmarca un preajuste para eliminarlo. Guarda preajustes nuevos con la acción «Guardar preajuste de disposición»."
+        }
+      }
+    }
+  },
+  "selector": {
+    "scan_interval": {
+      "options": {
+        "10": "Cada 10 segundos",
+        "15": "Cada 15 segundos",
+        "20": "Cada 20 segundos",
+        "30": "Cada 30 segundos (predeterminado)",
+        "45": "Cada 45 segundos",
+        "60": "Cada 60 segundos"
+      }
+    },
+    "layout_mode": {
+      "options": {
+        "single": "Pantalla única",
+        "pip": "Imagen en imagen",
+        "pbp": "Imagen junto a imagen",
+        "triple": "Vista triple",
+        "quad": "Vista cuádruple"
+      }
+    },
+    "layout_aspect": {
+      "options": {
+        "full_screen": "Pantalla completa",
+        "16_9": "16:9"
+      }
+    },
+    "layout_color": {
+      "options": {
+        "black": "Negro",
+        "red": "Rojo",
+        "green": "Verde",
+        "blue": "Azul",
+        "yellow": "Amarillo",
+        "magenta": "Magenta",
+        "cyan": "Cian",
+        "white": "Blanco",
+        "gray": "Gris"
+      }
+    },
+    "layout_pip_position": {
+      "options": {
+        "left_top": "Arriba a la izquierda",
+        "left_bottom": "Abajo a la izquierda",
+        "right_top": "Arriba a la derecha",
+        "right_bottom": "Abajo a la derecha",
+        "custom": "Personalizado"
+      }
+    },
+    "layout_pip_size": {
+      "options": {
+        "small": "Pequeño",
+        "middle": "Mediano",
+        "large": "Grande",
+        "custom": "Personalizado"
+      }
+    }
+  },
+  "issues": {
+    "device_offline": {
+      "title": "{title} no responde",
+      "description": "Home Assistant no ha podido contactar con {title} en {port} durante más de dos minutos. Sigue reintentándolo.\n\nComprueba que:\n- el proxy serie de ESPHome (o el adaptador USB) tiene alimentación y está en línea,\n- el cable RS-232 está conectado (TX a RX, RX a TX, GND a GND),\n- el dispositivo tiene alimentación y la velocidad en baudios coincide.\n\nEste mensaje desaparece solo cuando el dispositivo vuelve a responder."
+    }
+  }
+}

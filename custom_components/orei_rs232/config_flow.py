@@ -26,6 +26,7 @@ import probatio
 from .const import (
     CONF_BAUDRATE,
     CONF_INPUT_PREFIX,
+    CONF_PRESETS,
     CONF_SCAN_INTERVAL,
     DEFAULT_SCAN_INTERVAL,
     DOMAIN,
@@ -189,13 +190,14 @@ class OreiConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class OreiOptionsFlow(OptionsFlow):
-    """Options: poll interval and input names."""
+    """Options: poll interval, input names and saved layouts."""
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Edit the options."""
         model = MODELS[self.config_entry.data[CONF_MODEL]]
+        presets: dict[str, Any] = self.config_entry.options.get(CONF_PRESETS, {})
         input_keys = [f"{CONF_INPUT_PREFIX}{n}" for n in range(1, model.inputs + 1)]
         if user_input is not None:
             data: dict[str, Any] = {
@@ -204,6 +206,12 @@ class OreiOptionsFlow(OptionsFlow):
             for key in input_keys:
                 if name := (user_input.get(key) or "").strip():
                     data[key] = name
+            # Layouts are saved with an action; here they can only be removed.
+            keep = set(user_input.get(CONF_PRESETS, []))
+            if kept := {
+                name: layout for name, layout in presets.items() if name in keep
+            }:
+                data[CONF_PRESETS] = kept
             return self.async_create_entry(data=data)
 
         options = self.config_entry.options
@@ -225,4 +233,14 @@ class OreiOptionsFlow(OptionsFlow):
                     key, description={"suggested_value": options.get(key, "")}
                 )
             ] = TextSelector()
+        if presets:
+            fields[probatio.Optional(CONF_PRESETS, default=list(presets))] = (
+                SelectSelector(
+                    SelectSelectorConfig(
+                        options=list(presets),
+                        multiple=True,
+                        mode=SelectSelectorMode.LIST,
+                    )
+                )
+            )
         return self.async_show_form(step_id="init", data_schema=probatio.Schema(fields))

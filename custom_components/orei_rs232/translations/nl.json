@@ -1,0 +1,497 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Apparaat is al geconfigureerd",
+      "reconfigure_successful": "Herconfiguratie is gelukt"
+    },
+    "error": {
+      "cannot_connect": "Kan de seriële poort niet openen",
+      "no_response": "De seriële poort is geopend, maar het apparaat antwoordde niet. Controleer de bedrading (TX/RX/GND), de baudrate en of het apparaat stroom heeft.",
+      "unknown": "Onverwachte fout"
+    },
+    "step": {
+      "user": {
+        "description": "Verbind met een OREI-schakelaar of -multiviewer via RS-232. De poort kan een lokale USB-adapter of een seriële ESPHome-proxy zijn.",
+        "data": {
+          "model": "Model",
+          "device": "Seriële poort",
+          "baudrate": "Baudrate"
+        },
+        "data_description": {
+          "model": "Bepaalt welke opdrachten en entiteiten beschikbaar zijn",
+          "device": "De seriële poort waarop de RS-232-poort van het apparaat is aangesloten",
+          "baudrate": "Moet overeenkomen met de instelling van het apparaat (standaard 115200)"
+        }
+      },
+      "reconfigure": {
+        "description": "Wijzig de verbindingsinstellingen van de {model}.",
+        "data": {
+          "device": "Seriële poort",
+          "baudrate": "Baudrate"
+        },
+        "data_description": {
+          "device": "De seriële poort waarop de RS-232-poort van het apparaat is aangesloten",
+          "baudrate": "Moet overeenkomen met de instelling van het apparaat"
+        }
+      }
+    }
+  },
+  "entity": {
+    "select": {
+      "multiview": {
+        "name": "Weergavemodus",
+        "state": {
+          "single": "Enkel scherm",
+          "pip": "Beeld in beeld",
+          "pbp": "Beeld naast beeld",
+          "triple": "Drievoudige weergave",
+          "quad": "Viervoudige weergave"
+        }
+      },
+      "audio_source": {
+        "name": "Audiobron",
+        "state": {
+          "follow_window_1": "Venster 1 volgen",
+          "hdmi_1": "HDMI 1",
+          "hdmi_2": "HDMI 2",
+          "hdmi_3": "HDMI 3",
+          "hdmi_4": "HDMI 4"
+        }
+      },
+      "window_input": {
+        "name": "Bron venster {index}",
+        "state": {
+          "hdmi_1": "HDMI 1",
+          "hdmi_2": "HDMI 2",
+          "hdmi_3": "HDMI 3",
+          "hdmi_4": "HDMI 4"
+        }
+      },
+      "pip_position": {
+        "name": "PIP-positie",
+        "state": {
+          "left_top": "Linksboven",
+          "left_bottom": "Linksonder",
+          "right_top": "Rechtsboven",
+          "right_bottom": "Rechtsonder",
+          "custom": "Aangepast"
+        }
+      },
+      "pip_size": {
+        "name": "PIP-grootte",
+        "state": {
+          "small": "Klein",
+          "middle": "Middel",
+          "large": "Groot",
+          "custom": "Aangepast"
+        }
+      },
+      "pbp_mode": {
+        "name": "PBP-indeling",
+        "state": {
+          "mode_1": "Modus 1",
+          "mode_2": "Modus 2"
+        }
+      },
+      "pbp_aspect": {
+        "name": "PBP-beeldverhouding",
+        "state": {
+          "full_screen": "Volledig scherm",
+          "16_9": "16:9"
+        }
+      },
+      "triple_mode": {
+        "name": "Indeling drievoudige weergave",
+        "state": {
+          "mode_1": "Modus 1",
+          "mode_2": "Modus 2"
+        }
+      },
+      "triple_aspect": {
+        "name": "Beeldverhouding drievoudige weergave",
+        "state": {
+          "full_screen": "Volledig scherm",
+          "16_9": "16:9"
+        }
+      },
+      "quad_mode": {
+        "name": "Indeling viervoudige weergave",
+        "state": {
+          "mode_1": "Modus 1",
+          "mode_2": "Modus 2",
+          "mode_3": "Modus 3"
+        }
+      },
+      "quad_aspect": {
+        "name": "Beeldverhouding viervoudige weergave",
+        "state": {
+          "full_screen": "Volledig scherm",
+          "16_9": "16:9"
+        }
+      },
+      "output_resolution": {
+        "name": "Uitgangsresolutie",
+        "state": {
+          "auto": "Automatisch",
+          "4096x2160p60": "4096x2160 60Hz",
+          "4096x2160p50": "4096x2160 50Hz",
+          "3840x2160p60": "3840x2160 60Hz",
+          "3840x2160p50": "3840x2160 50Hz",
+          "3840x2160p30": "3840x2160 30Hz",
+          "3840x2160p25": "3840x2160 25Hz",
+          "1920x1200p60_rb": "1920x1200 60Hz RB",
+          "1920x1080p60": "1920x1080 60Hz",
+          "1920x1080p50": "1920x1080 50Hz",
+          "1360x768p60": "1360x768 60Hz",
+          "1280x800p60": "1280x800 60Hz",
+          "1280x720p60": "1280x720 60Hz",
+          "1280x720p50": "1280x720 50Hz",
+          "1024x768p60": "1024x768 60Hz"
+        }
+      },
+      "output_hdcp": {
+        "name": "Uitgangs-HDCP",
+        "state": {
+          "hdcp_1_4": "HDCP 1.4",
+          "hdcp_2_2": "HDCP 2.2",
+          "off": "Uit"
+        }
+      },
+      "output_vka": {
+        "name": "Scherm zonder signaal",
+        "state": {
+          "black": "Zwart",
+          "blue": "Blauw"
+        }
+      },
+      "output_itc": {
+        "name": "Inhoudstype uitgang",
+        "state": {
+          "video": "Video",
+          "pc": "Pc"
+        }
+      },
+      "input_edid": {
+        "name": "Ingangs-EDID",
+        "state": {
+          "auto": "Automatisch",
+          "4k60_stereo": "4K60 4:4:4, stereo",
+          "4k60_5_1": "4K60 4:4:4, Dolby/DTS 5.1",
+          "4k60_7_1": "4K60 4:4:4, HD-audio 7.1",
+          "4k30_stereo": "4K30 4:4:4, stereo",
+          "4k30_5_1": "4K30 4:4:4, Dolby/DTS 5.1",
+          "4k30_7_1": "4K30 4:4:4, HD-audio 7.1",
+          "1080p_stereo": "1080p, stereo",
+          "1080p_5_1": "1080p, Dolby/DTS 5.1",
+          "1080p_7_1": "1080p, HD-audio 7.1",
+          "1920x1200_stereo": "1920x1200, stereo",
+          "1680x1050_stereo": "1680x1050, stereo",
+          "1600x1200_stereo": "1600x1200, stereo",
+          "1440x900_stereo": "1440x900, stereo",
+          "1360x768_stereo": "1360x768, stereo",
+          "1280x1024_stereo": "1280x1024, stereo",
+          "1024x768_stereo": "1024x768, stereo",
+          "720p_stereo": "720p, stereo",
+          "copy_output": "Kopiëren van HDMI-uitgang"
+        }
+      },
+      "window_border_color": {
+        "name": "Randkleur venster {index}",
+        "state": {
+          "black": "Zwart",
+          "red": "Rood",
+          "green": "Groen",
+          "blue": "Blauw",
+          "yellow": "Geel",
+          "magenta": "Magenta",
+          "cyan": "Cyaan",
+          "white": "Wit",
+          "gray": "Grijs"
+        }
+      },
+      "layout_preset": {
+        "name": "Indelingsvoorkeuze"
+      }
+    },
+    "switch": {
+      "auto_switch": {
+        "name": "Automatisch schakelen"
+      },
+      "window_border": {
+        "name": "Rand venster {index}"
+      },
+      "window_source_osd": {
+        "name": "Bronlabels van vensters"
+      }
+    },
+    "number": {
+      "volume": {
+        "name": "Volume"
+      }
+    },
+    "button": {
+      "swap_windows": {
+        "name": "Venster 1 en 2 omwisselen"
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "Fout bij verbinden met het OREI-apparaat op {port}: {error}"
+    },
+    "update_failed": {
+      "message": "Fout bij communicatie met het OREI-apparaat: {error}"
+    },
+    "command_failed": {
+      "message": "Het OREI-apparaat heeft de opdracht niet geaccepteerd: {error}"
+    },
+    "entry_not_loaded": {
+      "message": "Het geselecteerde OREI-apparaat is niet geladen"
+    },
+    "invalid_pip_window": {
+      "message": "Ongeldig PIP-venster: {error}"
+    },
+    "invalid_layout": {
+      "message": "Ongeldige indeling: {error}"
+    },
+    "preset_device_off": {
+      "message": "Zet het OREI-apparaat aan voordat je een indelingsvoorkeuze opslaat"
+    },
+    "unknown_preset": {
+      "message": "Er is geen indelingsvoorkeuze met de naam {name}"
+    }
+  },
+  "services": {
+    "send_command": {
+      "name": "Opdracht versturen",
+      "description": "Stuurt een onbewerkte RS-232-opdracht naar een OREI-apparaat en geeft de regels terug waarmee het antwoordt.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Apparaat",
+          "description": "Het OREI-apparaat waarnaar de opdracht wordt gestuurd."
+        },
+        "command": {
+          "name": "Opdracht",
+          "description": "Opdrachttekst, bijvoorbeeld 'r fw version!'. Een ontbrekende '!' aan het einde wordt toegevoegd."
+        },
+        "listen": {
+          "name": "Luistertijd",
+          "description": "Hoe lang antwoordregels worden verzameld."
+        }
+      }
+    },
+    "set_pip_window": {
+      "name": "Aangepast PIP-venster instellen",
+      "description": "Stelt de grootte en positie van het beeld-in-beeldvenster in, in procent van het scherm, en schakelt PIP naar het aangepaste venster. De weergavemodus moet PIP zijn. Links + breedte en boven + hoogte mogen niet hoger zijn dan 101.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Apparaat",
+          "description": "Het OREI-apparaat."
+        },
+        "left": {
+          "name": "Links",
+          "description": "Horizontaal begin van het venster, in procent van de schermbreedte."
+        },
+        "top": {
+          "name": "Boven",
+          "description": "Verticaal begin van het venster, in procent van de schermhoogte."
+        },
+        "width": {
+          "name": "Breedte",
+          "description": "Vensterbreedte, in procent van de schermbreedte."
+        },
+        "height": {
+          "name": "Hoogte",
+          "description": "Vensterhoogte, in procent van de schermhoogte."
+        }
+      }
+    },
+    "set_layout": {
+      "name": "Indeling instellen",
+      "description": "Stelt de weergavemodus en de multiview-indeling in één stap in. Alleen waarden die afwijken van de huidige toestand worden verstuurd. Laat een veld weg om de huidige waarde te behouden.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Apparaat",
+          "description": "Het OREI-apparaat."
+        },
+        "mode": {
+          "name": "Weergavemodus",
+          "description": "Enkel scherm, beeld in beeld, beeld naast beeld, drievoudige of viervoudige weergave."
+        },
+        "window_1": {
+          "name": "Venster 1",
+          "description": "Ingang voor venster 1: een nummer (1-4), HDMI 1 of een ingangsnaam uit de opties."
+        },
+        "window_2": {
+          "name": "Venster 2",
+          "description": "Ingang voor venster 2: een nummer (1-4), HDMI 2 of een ingangsnaam uit de opties."
+        },
+        "window_3": {
+          "name": "Venster 3",
+          "description": "Ingang voor venster 3: een nummer (1-4), HDMI 3 of een ingangsnaam uit de opties."
+        },
+        "window_4": {
+          "name": "Venster 4",
+          "description": "Ingang voor venster 4: een nummer (1-4), HDMI 4 of een ingangsnaam uit de opties."
+        },
+        "audio": {
+          "name": "Audiobron",
+          "description": "follow_window_1 of een ingang (nummer, HDMI n of naam)."
+        },
+        "layout": {
+          "name": "Indeling",
+          "description": "Vensterindeling voor PBP-, drievoudige of viervoudige modus: 1, 2 (of 3 bij viervoudig)."
+        },
+        "aspect": {
+          "name": "Beeldverhouding",
+          "description": "Beeldverhouding van de vensters in PBP-, drievoudige of viervoudige modus."
+        },
+        "borders": {
+          "name": "Randen",
+          "description": "Zet de rand van elk venster in de modus aan of uit."
+        },
+        "border_color": {
+          "name": "Randkleur",
+          "description": "Randkleur voor elk venster in de modus (randen moeten aan staan)."
+        },
+        "pip_position": {
+          "name": "PIP-positie",
+          "description": "Positie van het PIP-venster."
+        },
+        "pip_size": {
+          "name": "PIP-grootte",
+          "description": "Grootte van het PIP-venster."
+        }
+      }
+    },
+    "swap_windows": {
+      "name": "Vensters omwisselen",
+      "description": "Wisselt de bronnen van twee multiview-vensters om, bijvoorbeeld om de beeld-in-beeldbron naar het hoofdscherm te halen. Beide vensters moeten bestaan in de huidige weergavemodus.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Apparaat",
+          "description": "Het OREI-apparaat."
+        },
+        "first": {
+          "name": "Eerste venster",
+          "description": "Vensternummer (standaard 1, het hoofdvenster)."
+        },
+        "second": {
+          "name": "Tweede venster",
+          "description": "Vensternummer (standaard 2)."
+        }
+      }
+    },
+    "save_preset": {
+      "name": "Indelingsvoorkeuze opslaan",
+      "description": "Slaat op wat nu op het scherm staat (weergavemodus, vensterbronnen, audiobron, indeling, beeldverhouding, randen en PIP-instellingen) onder een naam. Roep het op met de keuzelijst Indelingsvoorkeuze. Een voorkeuze met dezelfde naam wordt vervangen.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Apparaat",
+          "description": "Het OREI-apparaat."
+        },
+        "name": {
+          "name": "Naam",
+          "description": "Naam van de voorkeuze."
+        }
+      }
+    },
+    "delete_preset": {
+      "name": "Indelingsvoorkeuze verwijderen",
+      "description": "Verwijdert een opgeslagen indelingsvoorkeuze.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Apparaat",
+          "description": "Het OREI-apparaat."
+        },
+        "name": {
+          "name": "Naam",
+          "description": "Naam van de te verwijderen voorkeuze."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opvragen",
+        "description": "Home Assistant leest de toestand van het apparaat periodiek uit, omdat het apparaat wijzigingen via de IR-afstandsbediening of het frontpaneel niet meldt. Wijzigingen vanuit Home Assistant zijn altijd direct zichtbaar. Ingangsnamen worden gebruikt door de mediaspeler en geaccepteerd door de actie Indeling instellen; laat een naam leeg om \"HDMI n\" te behouden.",
+        "data": {
+          "scan_interval": "Opvraaginterval",
+          "input_1": "Naam van HDMI 1",
+          "input_2": "Naam van HDMI 2",
+          "input_3": "Naam van HDMI 3",
+          "input_4": "Naam van HDMI 4",
+          "presets": "Indelingsvoorkeuzes"
+        },
+        "data_description": {
+          "scan_interval": "Hoe vaak de toestand van het apparaat wordt gelezen. Kortere intervallen zien wijzigingen via de afstandsbediening eerder.",
+          "presets": "Vink een voorkeuze uit om die te verwijderen. Sla nieuwe voorkeuzes op met de actie Indelingsvoorkeuze opslaan."
+        }
+      }
+    }
+  },
+  "selector": {
+    "scan_interval": {
+      "options": {
+        "10": "Elke 10 seconden",
+        "15": "Elke 15 seconden",
+        "20": "Elke 20 seconden",
+        "30": "Elke 30 seconden (standaard)",
+        "45": "Elke 45 seconden",
+        "60": "Elke 60 seconden"
+      }
+    },
+    "layout_mode": {
+      "options": {
+        "single": "Enkel scherm",
+        "pip": "Beeld in beeld",
+        "pbp": "Beeld naast beeld",
+        "triple": "Drievoudige weergave",
+        "quad": "Viervoudige weergave"
+      }
+    },
+    "layout_aspect": {
+      "options": {
+        "full_screen": "Volledig scherm",
+        "16_9": "16:9"
+      }
+    },
+    "layout_color": {
+      "options": {
+        "black": "Zwart",
+        "red": "Rood",
+        "green": "Groen",
+        "blue": "Blauw",
+        "yellow": "Geel",
+        "magenta": "Magenta",
+        "cyan": "Cyaan",
+        "white": "Wit",
+        "gray": "Grijs"
+      }
+    },
+    "layout_pip_position": {
+      "options": {
+        "left_top": "Linksboven",
+        "left_bottom": "Linksonder",
+        "right_top": "Rechtsboven",
+        "right_bottom": "Rechtsonder",
+        "custom": "Aangepast"
+      }
+    },
+    "layout_pip_size": {
+      "options": {
+        "small": "Klein",
+        "middle": "Middel",
+        "large": "Groot",
+        "custom": "Aangepast"
+      }
+    }
+  },
+  "issues": {
+    "device_offline": {
+      "title": "{title} reageert niet",
+      "description": "Home Assistant kan {title} op {port} al meer dan twee minuten niet bereiken. Het blijft opnieuw proberen.\n\nControleer of:\n- de seriële ESPHome-proxy (of USB-adapter) stroom heeft en online is,\n- de RS-232-kabel is aangesloten (TX op RX, RX op TX, GND op GND),\n- het apparaat stroom heeft en de baudrate overeenkomt.\n\nDeze melding verdwijnt vanzelf zodra het apparaat weer antwoordt."
+    }
+  }
+}

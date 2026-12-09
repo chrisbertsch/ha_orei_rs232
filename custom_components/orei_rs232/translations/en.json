@@ -208,6 +208,9 @@
           "white": "White",
           "gray": "Gray"
         }
+      },
+      "layout_preset": {
+        "name": "Layout preset"
       }
     },
     "switch": {
@@ -224,6 +227,11 @@
     "number": {
       "volume": {
         "name": "Volume"
+      }
+    },
+    "button": {
+      "swap_windows": {
+        "name": "Swap windows 1 and 2"
       }
     }
   },
@@ -245,6 +253,12 @@
     },
     "invalid_layout": {
       "message": "Invalid layout: {error}"
+    },
+    "preset_device_off": {
+      "message": "Turn the OREI device on before saving a layout preset"
+    },
+    "unknown_preset": {
+      "message": "There is no layout preset named {name}"
     }
   },
   "services": {
@@ -349,6 +363,52 @@
           "description": "Size of the PIP window."
         }
       }
+    },
+    "swap_windows": {
+      "name": "Swap windows",
+      "description": "Exchanges the sources shown in two multiview windows, for example to move the picture-in-picture source to the main screen. Both windows must exist in the current display mode.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Device",
+          "description": "The OREI device."
+        },
+        "first": {
+          "name": "First window",
+          "description": "Window number (default 1, the main window)."
+        },
+        "second": {
+          "name": "Second window",
+          "description": "Window number (default 2)."
+        }
+      }
+    },
+    "save_preset": {
+      "name": "Save layout preset",
+      "description": "Saves what is on screen now (display mode, window sources, audio source, layout, aspect ratio, borders and PIP settings) under a name. Recall it with the layout preset select. A preset with the same name is replaced.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Device",
+          "description": "The OREI device."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Name of the preset."
+        }
+      }
+    },
+    "delete_preset": {
+      "name": "Delete layout preset",
+      "description": "Removes a saved layout preset.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Device",
+          "description": "The OREI device."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Name of the preset to remove."
+        }
+      }
     }
   },
   "options": {
@@ -361,10 +421,12 @@
           "input_1": "Name of HDMI 1",
           "input_2": "Name of HDMI 2",
           "input_3": "Name of HDMI 3",
-          "input_4": "Name of HDMI 4"
+          "input_4": "Name of HDMI 4",
+          "presets": "Layout presets"
         },
         "data_description": {
-          "scan_interval": "How often to read the device's state. Shorter intervals pick up remote changes sooner."
+          "scan_interval": "How often to read the device's state. Shorter intervals pick up remote changes sooner.",
+          "presets": "Uncheck a preset to delete it. Save new presets with the Save layout preset action."
         }
       }
     }

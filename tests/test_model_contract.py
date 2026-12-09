@@ -8,6 +8,7 @@ suite instead of showing raw keys or missing fields in the UI.
 
 import json
 from pathlib import Path
+import re
 
 import pytest
 import yaml
@@ -59,6 +60,42 @@ def _layout_options(field: str) -> list[str]:
 
 def test_en_mirrors_strings():
     assert EN == STRINGS, "translations/en.json must mirror strings.json exactly"
+
+
+def _flatten(tree, prefix=""):
+    for key, value in tree.items():
+        if isinstance(value, dict):
+            yield from _flatten(value, f"{prefix}{key}.")
+        else:
+            yield f"{prefix}{key}", value
+
+
+TRANSLATIONS = sorted((ROOT / "translations").glob("*.json"))
+
+
+@pytest.mark.parametrize("path", TRANSLATIONS, ids=[p.stem for p in TRANSLATIONS])
+def test_translation_matches_strings(path):
+    """Every language has exactly the keys and placeholders of strings.json."""
+    source = dict(_flatten(STRINGS))
+    translated = dict(_flatten(json.loads(path.read_text())))
+    assert translated.keys() == source.keys(), (
+        f"{path.name}: missing {sorted(source.keys() - translated.keys())}, "
+        f"extra {sorted(translated.keys() - source.keys())}"
+    )
+    for key, text in source.items():
+        expected = set(re.findall(r"{\w+}", text))
+        assert set(re.findall(r"{\w+}", translated[key])) == expected, (
+            f"{path.name}: {key} must use the placeholders {sorted(expected)}"
+        )
+
+
+def test_services_are_described():
+    icons = json.loads((ROOT / "icons.json").read_text())["services"]
+    for service, spec in SERVICES.items():
+        described = STRINGS["services"].get(service)
+        assert described, f"add services.{service} to strings.json"
+        assert set(spec.get("fields", {})) == set(described["fields"]), service
+        assert service in icons, f"add services.{service} to icons.json"
 
 
 @models

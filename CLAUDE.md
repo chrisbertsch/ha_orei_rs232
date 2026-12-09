@@ -17,23 +17,23 @@ custom_components/orei_rs232/
     models.py          # mv_command_set(inputs) (UHD-401MV family) + MODELS registry
     device.py          # OreiDevice: serialx connection, read loop, request/response, state
     exceptions.py
-  __init__.py          # Entry setup/teardown, actions (send_command, set_pip_window, set_layout), repair issue
-  coordinator.py       # DataUpdateCoordinator: polling, push of echoed values, input names
-  config_flow.py       # User step (model, SerialPortSelector, baud), reconfigure, options (poll interval, input names)
+  __init__.py          # Entry setup/teardown, actions (send_command, set_pip_window, set_layout, swap_windows, save/delete_preset), repair issue
+  coordinator.py       # DataUpdateCoordinator: polling, push of echoed values, input names, layout presets
+  config_flow.py       # User step (model, SerialPortSelector, baud), reconfigure, options (poll interval, input names, preset removal)
   entity.py            # OreiEntity base (availability by power + display mode), orei_command decorator
   media_player.py      # Power, source, volume, mute, sound mode = audio source, media_title, attributes
-  select.py            # Generated from ENUM settings + indexed input settings
+  select.py            # Generated from ENUM settings + indexed input settings; layout preset select
   switch.py            # Generated from BOOL settings (incl. indexed window borders)
   number.py            # Volume slider
-  button.py            # Restart
-  diagnostics.py
-  services.yaml / strings.json / translations/en.json / icons.json
+  button.py            # Restart, swap windows 1 and 2
+  diagnostics.py       # Includes options and the last 50 lines sent/received (OreiDevice.history)
+  services.yaml / strings.json / translations/{en,de,fr,es,nl}.json / icons.json
   brand/icon.png, logo.svg  # Original artwork (generic multiviewer) — never use OREI's logo
 tests/
   sim.py               # UHD-401MV simulator on a pty (mimics firmware 1.10.03 replies)
   conftest.py          # Autouse: fail on HA "Detected that custom integration…" reports
   test_integration.py  # Real HA instance via pytest-homeassistant
-  test_model_contract.py  # Every model has translations, KNOWN entries and set_layout fields
+  test_model_contract.py  # Every model has translations, KNOWN entries and set_layout fields; every language matches strings.json
 docker/                # Dev HA instance with the integration mounted
 .github/workflows/
   validate.yml         # HACS validation, hassfest, ruff, tests (push, PR, nightly, manual)
@@ -80,8 +80,11 @@ These are stored in `entry.options` as `input_1`…`input_N`. `coordinator.input
 ### set_layout
 `OreiDevice.set_layout()` first validates the whole request against the target mode (`_plan_layout`) and raises `ValueError` before sending anything. It then sets the mode (if it differs), reads the mode's settings, and writes only the values that differ.
 
+### Layout presets and swapping
+`OreiDevice.layout_snapshot()` returns the current layout as `set_layout` keyword arguments (only known values that exist in the current mode; border colours only for windows whose border is on). `set_layout` accepts `borders` / `border_color` as one value for every window or as `{window: value}`, so a snapshot is restored exactly. Presets live in `entry.options["presets"]` as `{name: snapshot}` with string window keys (JSON); `coordinator._to_json` / `_from_json` convert. The `layout_preset` select shows the first preset whose stored values all equal the current snapshot. The options flow must carry `presets` over (it rebuilds options from the form); it only lets the user remove them. `swap_windows()` queries both windows before writing, so it never undoes a remote change since the last poll.
+
 ### Actions
-`send_command`, `set_pip_window` and `set_layout` are registered once in `async_setup` (hence `CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)`) and never removed, per HA's guidance. `_loaded_entry()` resolves `config_entry_id` at call time and accepts only an entry in `ConfigEntryState.LOADED`. A call for a disabled, failed or unloaded entry raises `ServiceValidationError` (`entry_not_loaded`) instead of reaching a disconnected device.
+`send_command`, `set_pip_window`, `set_layout`, `swap_windows`, `save_preset` and `delete_preset` are registered once in `async_setup` (hence `CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)`) and never removed, per HA's guidance. `_loaded_entry()` resolves `config_entry_id` at call time and accepts only an entry in `ConfigEntryState.LOADED`. A call for a disabled, failed or unloaded entry raises `ServiceValidationError` (`entry_not_loaded`) instead of reaching a disconnected device.
 
 ### Reconfigure
 The reconfigure flow unloads the entry to free the port for its connection test, so the update listener (options only: poll interval, input names) is gone by the time it calls `async_update_reload_and_abort`. That is why it can reload from the flow without HA's "has an update listener and should use it for scheduling a reload" report. If the flow ever stops unloading first, move the reload into the listener instead.
@@ -107,7 +110,7 @@ If setup fails (`ConfigEntryNotReady`), the time of the first failure is recorde
 
 ## Strings / translations
 
-`strings.json` is the source of truth. `translations/en.json` must mirror it exactly. Use literal text, not `[%key:…%]` references, because those are only resolved for core integrations. Selector option labels for `services.yaml` go under `selector.<translation_key>.options`.
+`strings.json` is the source of truth. `translations/en.json` must mirror it exactly. The other languages (de, fr, es, nl) must have exactly the same keys and `{placeholders}` (checked by `test_translation_matches_strings`): when adding a string, add it to every language. Use literal text, not `[%key:…%]` references, because those are only resolved for core integrations. Selector option labels for `services.yaml` go under `selector.<translation_key>.options`.
 
 ## Testing in HA
 
@@ -115,7 +118,7 @@ Copy `custom_components/orei_rs232/` to `<ha-config>/custom_components/orei_rs23
 
 ## Releasing
 
-Run the **Release** workflow (workflow_dispatch) with a semver version. The Marketplace takes the version from the latest **published GitHub Release** (a tag alone is not enough), and it must match `manifest.json` `version`. `hacs.json` `homeassistant` is the minimum HA version; the Marketplace won't offer a release to older installs.
+Run the **Release** workflow (workflow_dispatch) with a semver version. `manifest.json` is the only version: `pyorei` deliberately has no `__version__` (nothing reads one, and a PyPI release would get its own in its `pyproject.toml`). Code that needs the integration version reads it with `async_get_integration(hass, DOMAIN)`. The Marketplace takes the version from the latest **published GitHub Release** (a tag alone is not enough), and it must match `manifest.json` `version`. `hacs.json` `homeassistant` is the minimum HA version; the Marketplace won't offer a release to older installs.
 
 ## Distribution (Marketplace)
 

@@ -61,7 +61,7 @@ async def async_setup_entry(
     """Set up selects from the model's command set."""
     coordinator = entry.runtime_data
     model = coordinator.device.model
-    entities: list[OreiSelect] = []
+    entities: list[SelectEntity] = []
     for setting in model.command_set.settings.values():
         if setting.set_template is None:
             continue
@@ -81,7 +81,33 @@ async def async_setup_entry(
                 OreiSelect(coordinator, setting, index)
                 for index in range(1, model.windows + 1)
             )
+    entities.append(OreiPresetSelect(coordinator))
     async_add_entities(entities)
+
+
+class OreiPresetSelect(OreiEntity, SelectEntity):
+    """Recall a saved layout; shows the one currently on screen, if any."""
+
+    _attr_translation_key = "layout_preset"
+
+    def __init__(self, coordinator: OreiCoordinator) -> None:
+        """Initialize the select."""
+        super().__init__(coordinator, "layout_preset")
+
+    @property
+    def options(self) -> list[str]:
+        """Return the names of the saved layouts."""
+        return list(self.coordinator.presets)
+
+    @property
+    def current_option(self) -> str | None:
+        """Return the saved layout that matches the screen."""
+        return self.coordinator.active_preset
+
+    @orei_command
+    async def async_select_option(self, option: str) -> None:
+        """Restore a saved layout."""
+        await self.coordinator.apply_preset(option)
 
 
 class OreiSelect(OreiEntity, SelectEntity):

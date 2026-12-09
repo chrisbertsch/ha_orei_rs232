@@ -564,3 +564,158 @@ async def test_offline_repair_issue(hass):
     assert reg.async_get_issue(DOMAIN, f"device_offline_{entry.entry_id}") is None
     assert await hass.config_entries.async_unload(entry.entry_id)
     await hass.async_block_till_done()
+
+
+async def test_swap_windows_and_presets(hass):
+    from homeassistant.exceptions import ServiceValidationError
+
+    from custom_components.orei_rs232.diagnostics import (
+        async_get_config_entry_diagnostics,
+    )
+
+    sim = Sim()
+    entry = await _setup(hass, sim)
+    eid = entry.entry_id
+    swap = "button.orei_uhd_401mv_swap_windows_1_and_2"
+    preset = "select.orei_uhd_401mv_layout_preset"
+
+    # single screen has no window 2
+    assert hass.states.get(swap).state == "unavailable"
+    assert hass.states.get(preset).attributes["options"] == []
+    with pytest.raises(ServiceValidationError):
+        await hass.services.async_call(
+            DOMAIN, "swap_windows", {"config_entry_id": eid}, blocking=True
+        )
+
+    await hass.services.async_call(
+        DOMAIN,
+        "set_layout",
+        {"config_entry_id": eid, "mode": "pip", "window_1": 1, "window_2": 3},
+        blocking=True,
+    )
+    await _settle(hass)
+    assert hass.states.get(swap).state != "unavailable"
+    await hass.services.async_call(
+        "button", "press", {"entity_id": swap}, blocking=True
+    )
+    assert sim.s["win"][1] == 3 and sim.s["win"][2] == 1
+    assert hass.states.get("select.orei_uhd_401mv_window_1_source").state == "hdmi_3"
+    # PIP has two windows
+    with pytest.raises(ServiceValidationError):
+        await hass.services.async_call(
+            DOMAIN,
+            "swap_windows",
+            {"config_entry_id": eid, "first": 1, "second": 3},
+            blocking=True,
+        )
+
+    # border on window 1 only, then save
+    await hass.services.async_call(
+        "switch",
+        "turn_on",
+        {"entity_id": "switch.orei_uhd_401mv_window_1_border"},
+        blocking=True,
+    )
+    await hass.services.async_call(
+        "select",
+        "select_option",
+        {"entity_id": "select.orei_uhd_401mv_window_1_border_color", "option": "red"},
+        blocking=True,
+    )
+    await hass.services.async_call(
+        DOMAIN,
+        "save_preset",
+        {"config_entry_id": eid, "name": " Sports "},
+        blocking=True,
+    )
+    await _settle(hass)
+    saved = entry.options["presets"]["Sports"]
+    assert saved["mode"] == "pip"
+    assert saved["windows"] == {"1": 3, "2": 1}
+    assert saved["borders"] == {"1": True, "2": False}
+    assert saved["border_color"] == {"1": "red"}
+    assert saved["pip_position"] and saved["pip_size"]
+    assert hass.states.get(preset).state == "Sports"
+
+    await hass.services.async_call(
+        DOMAIN,
+        "set_layout",
+        {"config_entry_id": eid, "mode": "quad", "borders": False},
+        blocking=True,
+    )
+    await _settle(hass)
+    assert hass.states.get(preset).state == "unknown"
+    await hass.services.async_call(
+        DOMAIN, "save_preset", {"config_entry_id": eid, "name": "Quad"}, blocking=True
+    )
+    await _settle(hass)
+    assert hass.states.get(preset).attributes["options"] == ["Sports", "Quad"]
+    assert hass.states.get(preset).state == "Quad"
+
+    # recall
+    await hass.services.async_call(
+        "select",
+        "select_option",
+        {"entity_id": preset, "option": "Sports"},
+        blocking=True,
+    )
+    await _settle(hass)
+    assert sim.s["mv"] == 2
+    assert sim.s["win"][1] == 3 and sim.s["win"][2] == 1
+    assert sim.s["border"][1] == 1 and sim.s["border"][2] == 0
+    assert sim.s["color"][1] == 2
+    assert hass.states.get(preset).state == "Sports"
+
+    # delete
+    await hass.services.async_call(
+        DOMAIN, "delete_preset", {"config_entry_id": eid, "name": "Quad"}, blocking=True
+    )
+    await _settle(hass)
+    assert list(entry.options["presets"]) == ["Sports"]
+    with pytest.raises(ServiceValidationError):
+        await hass.services.async_call(
+            DOMAIN,
+            "delete_preset",
+            {"config_entry_id": eid, "name": "Nope"},
+            blocking=True,
+        )
+
+    # the options flow keeps presets, and removes the unchecked ones
+    result = await hass.config_entries.options.async_init(eid)
+    await hass.config_entries.options.async_configure(
+        result["flow_id"], {"scan_interval": "30", "presets": ["Sports"]}
+    )
+    await hass.async_block_till_done()
+    assert list(entry.options["presets"]) == ["Sports"]
+    result = await hass.config_entries.options.async_init(eid)
+    await hass.config_entries.options.async_configure(
+        result["flow_id"], {"scan_interval": "30", "presets": []}
+    )
+    await _settle(hass)
+    assert "presets" not in entry.options
+    assert hass.states.get(preset).attributes["options"] == []
+
+    diag = await async_get_config_entry_diagnostics(hass, entry)
+    directions = {line["direction"] for line in diag["history"]}
+    assert directions == {">>", "<<"}
+    assert len(diag["history"]) == 50  # capped
+    assert diag["options"]["scan_interval"] == 30
+
+    # saving needs the device on
+    await hass.services.async_call(
+        "media_player",
+        "turn_off",
+        {"entity_id": "media_player.orei_uhd_401mv"},
+        blocking=True,
+    )
+    await _settle(hass)
+    with pytest.raises(ServiceValidationError):
+        await hass.services.async_call(
+            DOMAIN,
+            "save_preset",
+            {"config_entry_id": eid, "name": "Off"},
+            blocking=True,
+        )
+
+    assert await hass.config_entries.async_unload(eid)
+    await hass.async_block_till_done()

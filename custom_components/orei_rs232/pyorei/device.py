@@ -8,8 +8,10 @@ or, inside Home Assistant, an ``esphome-hass://`` serial proxy URL.
 from __future__ import annotations
 
 import asyncio
+from collections import deque
 from collections.abc import Callable
 import contextlib
+from datetime import UTC, datetime
 import logging
 import re
 import time
@@ -39,6 +41,8 @@ COMMAND_GAP = 0.05
 # Pause after a display-mode change before reading the new mode's settings.
 MODE_SETTLE = 0.3
 _LINE_SPLIT = re.compile(r"[\r\n]+")
+# Lines kept for diagnostics (sent and received).
+HISTORY_SIZE = 50
 
 
 def redact_port(port: str) -> str:
@@ -73,6 +77,7 @@ class OreiDevice:
         self._booting_until = 0.0
         self._polling = False
         self._mode_task: asyncio.Task[None] | None = None
+        self._history: deque[tuple[str, str, str]] = deque(maxlen=HISTORY_SIZE)
 
         self._state: dict[str, Any] = {}
         self._info: dict[str, str] = {}
@@ -109,6 +114,18 @@ class OreiDevice:
     def info(self) -> dict[str, str]:
         """Return identification info (model string, firmware versions)."""
         return dict(self._info)
+
+    @property
+    def history(self) -> list[dict[str, str]]:
+        """Return the last lines sent (``>>``) and received (``<<``), oldest first."""
+        return [
+            {"time": when, "direction": direction, "line": line}
+            for when, direction, line in self._history
+        ]
+
+    def _record(self, direction: str, line: str) -> None:
+        when = datetime.now(UTC).isoformat(timespec="milliseconds")
+        self._history.append((when, direction, line))
 
     @property
     def power(self) -> bool | None:
@@ -229,6 +246,7 @@ class OreiDevice:
         if not line:
             return
         _LOGGER.debug("<< %s", line)
+        self._record("<<", line)
         for callback in list(self._line_subscribers):
             callback(line)
 
@@ -297,6 +315,7 @@ class OreiDevice:
         if gap > 0:
             await asyncio.sleep(gap)
         _LOGGER.debug(">> %s", command)
+        self._record(">>", command)
         self._writer.write((command + self._commands.terminator).encode("ascii"))
         await self._writer.drain()
         self._last_write = time.monotonic()
@@ -399,8 +418,8 @@ class OreiDevice:
         audio: str | None = None,
         layout: str | None = None,
         aspect: str | None = None,
-        borders: bool | None = None,
-        border_color: str | None = None,
+        borders: bool | dict[int, bool] | None = None,
+        border_color: str | dict[int, str] | None = None,
         pip_position: str | None = None,
         pip_size: str | None = None,
     ) -> None:
@@ -408,8 +427,9 @@ class OreiDevice:
 
         ``layout`` and ``aspect`` apply to the PBP, triple or quad mode the
         device ends up in. ``borders`` and ``border_color`` apply to every
-        window of that mode. Raises ``ValueError`` for values the mode does
-        not have; nothing is sent in that case.
+        window of that mode, or per window when given as ``{window: value}``.
+        Raises ``ValueError`` for values the mode does not have; nothing is
+        sent in that case.
         """
         mode_key = self._commands.mode_key
         self._polling = True  # we read the new mode's settings ourselves
@@ -450,8 +470,8 @@ class OreiDevice:
         audio: str | None,
         layout: str | None,
         aspect: str | None,
-        borders: bool | None,
-        border_color: str | None,
+        borders: bool | dict[int, bool] | None,
+        border_color: str | dict[int, str] | None,
         pip_position: str | None,
         pip_size: str | None,
     ) -> list[tuple[str, Any, int | None]]:
@@ -473,10 +493,16 @@ class OreiDevice:
                 raise ValueError(f"{where} is not available in {mode} mode")
             return setting
 
+        def per_window[T](value: T | dict[int, T]) -> list[tuple[int, T]]:
+            if not isinstance(value, dict):
+                return [(index, value) for index in range(1, count + 1)]
+            for index in value:
+                if not 1 <= index <= count:
+                    raise ValueError(f"{mode} mode has {count} window(s), not {index}")
+            return sorted(value.items())
+
         plan: list[tuple[str, Any, int | None]] = []
-        for index, number in sorted(windows.items()):
-            if not 1 <= index <= count:
-                raise ValueError(f"{mode} mode has {count} window(s), not {index}")
+        for index, number in per_window(windows):
             check("window_input", index).encode(number)
             plan.append(("window_input", number, index))
         if audio is not None:
@@ -501,18 +527,87 @@ class OreiDevice:
             if value is not None:
                 check(key).encode(value)
                 plan.append((key, value, None))
-        indexes = range(1, count + 1)
         if borders is not None:
-            for index in indexes:
+            for index, on in per_window(borders):
                 check("window_border", index)
-                plan.append(("window_border", borders, index))
-                future.setdefault("window_border", {})
-                future["window_border"] = {**future["window_border"], index: borders}
+                plan.append(("window_border", on, index))
+                future["window_border"] = {**future.get("window_border", {}), index: on}
         if border_color is not None:
-            for index in indexes:
-                check("window_border_color", index).encode(border_color)
-                plan.append(("window_border_color", border_color, index))
+            for index, color in per_window(border_color):
+                check("window_border_color", index).encode(color)
+                plan.append(("window_border_color", color, index))
         return plan
+
+    def layout_snapshot(self) -> dict[str, Any]:
+        """Return the current layout as keyword arguments for ``set_layout``.
+
+        Only values that are known and exist in the current display mode are
+        included. Border colours are included only for windows whose border
+        is on (the device reports none otherwise).
+        """
+        settings = self._commands.settings
+        mode_key = self._commands.mode_key
+        mode = self._state.get(mode_key) if mode_key else None
+        snapshot: dict[str, Any] = {}
+        if mode is not None:
+            snapshot["mode"] = mode
+
+        def known(key: str, index: int | None = None) -> Any:
+            if key not in settings or not self.applicable(key, index):
+                return None
+            return self.get(key, index)
+
+        def per_window(key: str) -> dict[int, Any]:
+            values = {
+                index: known(key, index) for index in range(1, self._model.windows + 1)
+            }
+            return {
+                index: value for index, value in values.items() if value is not None
+            }
+
+        if windows := per_window("window_input"):
+            snapshot["windows"] = windows
+        for name, key in (
+            ("audio", "audio_source"),
+            ("layout", f"{mode}_mode"),
+            ("aspect", f"{mode}_aspect"),
+            ("pip_position", "pip_position"),
+            ("pip_size", "pip_size"),
+        ):
+            if (value := known(key)) is not None:
+                snapshot[name] = value
+        if borders := per_window("window_border"):
+            snapshot["borders"] = borders
+        colors = {
+            index: color
+            for index, color in per_window("window_border_color").items()
+            if borders.get(index)
+        }
+        if colors:
+            snapshot["border_color"] = colors
+        return snapshot
+
+    async def swap_windows(self, first: int = 1, second: int = 2) -> None:
+        """Exchange the inputs shown in two multiview windows.
+
+        Both windows are read first, so a change made with the remote since
+        the last poll is not undone. Raises ``ValueError`` if either window
+        does not exist in the current display mode.
+        """
+        if first == second:
+            raise ValueError("Choose two different windows")
+        for index in (first, second):
+            if not self.applicable("window_input", index):
+                mode = self._state.get(self._commands.mode_key or "")
+                raise ValueError(f"window {index} is not available in {mode} mode")
+        a = await self.query("window_input", first)
+        b = await self.query("window_input", second)
+        if a is None or b is None:
+            raise OreiError("The device did not report the window inputs")
+        if a == b:
+            return
+        await self.set("window_input", b, index=first)
+        await self.set("window_input", a, index=second)
 
     async def set_pip_window(
         self, left: int, top: int, width: int, height: int
