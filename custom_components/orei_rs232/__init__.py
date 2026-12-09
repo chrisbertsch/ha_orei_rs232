@@ -33,9 +33,12 @@ from .const import (
     DEFAULT_SCAN_INTERVAL,
     DOMAIN,
     OFFLINE_GRACE_SECONDS,
+    SERVICE_DELETE_PRESET,
+    SERVICE_SAVE_PRESET,
     SERVICE_SEND_COMMAND,
     SERVICE_SET_LAYOUT,
     SERVICE_SET_PIP_WINDOW,
+    SERVICE_SWAP_WINDOWS,
     OreiConfigEntry,
 )
 from .coordinator import OreiCoordinator
@@ -92,6 +95,27 @@ SET_LAYOUT_SCHEMA = probatio.Schema(
         probatio.Optional("border_color"): str,
         probatio.Optional("pip_position"): str,
         probatio.Optional("pip_size"): str,
+    }
+)
+
+
+PRESET_SCHEMA = probatio.Schema(
+    {
+        probatio.Required(ATTR_CONFIG_ENTRY_ID): str,
+        probatio.Required("name"): probatio.All(
+            str, probatio.Strip, probatio.Length(min=1, max=50)
+        ),
+    }
+)
+
+_WINDOW = probatio.All(
+    probatio.Coerce(int), probatio.Range(min=1, max=max(MAX_WINDOWS, 1))
+)
+SWAP_WINDOWS_SCHEMA = probatio.Schema(
+    {
+        probatio.Required(ATTR_CONFIG_ENTRY_ID): str,
+        probatio.Optional("first", default=1): _WINDOW,
+        probatio.Optional("second", default=2): _WINDOW,
     }
 )
 
@@ -187,6 +211,47 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
             ) from err
         coordinator.async_set_updated_data(coordinator.device.state)
 
+    async def _swap_windows(call: ServiceCall) -> None:
+        entry = _loaded_entry(hass, call)
+        coordinator = entry.runtime_data
+        try:
+            await coordinator.device.swap_windows(
+                call.data["first"], call.data["second"]
+            )
+        except ValueError as err:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN,
+                translation_key="invalid_layout",
+                translation_placeholders={"error": str(err)},
+            ) from err
+        except OreiError as err:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="command_failed",
+                translation_placeholders={"error": str(err)},
+            ) from err
+        coordinator.async_set_updated_data(coordinator.device.state)
+
+    async def _save_preset(call: ServiceCall) -> None:
+        entry = _loaded_entry(hass, call)
+        coordinator = entry.runtime_data
+        if not coordinator.device.power:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="preset_device_off"
+            )
+        coordinator.save_preset(call.data["name"])
+
+    async def _delete_preset(call: ServiceCall) -> None:
+        entry = _loaded_entry(hass, call)
+        try:
+            entry.runtime_data.delete_preset(call.data["name"])
+        except KeyError as err:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN,
+                translation_key="unknown_preset",
+                translation_placeholders={"name": call.data["name"]},
+            ) from err
+
     async def _send_command(call: ServiceCall) -> ServiceResponse:
         entry = _loaded_entry(hass, call)
         command: str = call.data[ATTR_COMMAND].strip()
@@ -217,6 +282,15 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     )
     hass.services.async_register(
         DOMAIN, SERVICE_SET_LAYOUT, _set_layout, schema=SET_LAYOUT_SCHEMA
+    )
+    hass.services.async_register(
+        DOMAIN, SERVICE_SWAP_WINDOWS, _swap_windows, schema=SWAP_WINDOWS_SCHEMA
+    )
+    hass.services.async_register(
+        DOMAIN, SERVICE_SAVE_PRESET, _save_preset, schema=PRESET_SCHEMA
+    )
+    hass.services.async_register(
+        DOMAIN, SERVICE_DELETE_PRESET, _delete_preset, schema=PRESET_SCHEMA
     )
     return True
 

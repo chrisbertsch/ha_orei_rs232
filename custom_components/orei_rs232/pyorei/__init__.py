@@ -32,5 +32,3 @@ __all__ = [
     "mv_command_set",
     "redact_port",
 ]
-
-__version__ = "0.1.0"

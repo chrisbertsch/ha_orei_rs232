@@ -91,6 +91,7 @@ Open the integration and click **Configure**.
 |---|---|
 | Poll interval | 10, 15, 20, 30 (default), 45 or 60 seconds. The device does not report changes made with its IR remote or front panel, so the integration reads its state on this schedule. Changes made from Home Assistant always show up immediately |
 | Name of HDMI 1–4 | Names for your sources, such as *Apple TV*. The media player and the `orei_rs232.set_layout` action use them. Leave a field empty to keep *HDMI n* |
+| Layout presets | Shown once you have saved a preset. Uncheck one to delete it |
 
 Configuration settings that rarely change (resolution, EDID, HDCP and so on) are re-read about every 5 minutes, whatever the poll interval.
 
@@ -111,9 +112,24 @@ Configuration settings that rarely change (resolution, EDID, HDCP and so on) are
 | Auto switch | Automatic switching to an active input (single-screen mode only) |
 | Output resolution, Output HDCP, Input EDID | Configuration |
 | No-signal screen, Output content type | Configuration, disabled by default |
+| Layout preset | Recalls a saved layout (see [Layout presets](#layout-presets)). Shows the preset that matches the screen, or nothing if none does |
+| Swap windows 1 and 2 | Exchanges the sources of the first two windows, for example to bring the PIP source to the main screen. Unavailable in single-screen mode |
 | Restart | Restarts the device |
 
 Entities that don't apply to the current display mode, such as window 3 in PIP mode, show as unavailable. A border colour is only available while that window's border is on.
+
+## Layout presets
+
+Arrange the screen the way you like it (display mode, window sources, audio source, layout, aspect ratio, borders, PIP position and size), then save it under a name:
+
+```yaml
+action: orei_rs232.save_preset
+data:
+  config_entry_id: <your OREI entry>
+  name: Game night
+```
+
+The preset appears in the **Layout preset** select. Picking it restores the layout, sending only what differs. Saving under an existing name replaces that preset. Remove presets with `orei_rs232.delete_preset` or by unchecking them in the options. A custom PIP window is restored as *Custom*, which uses the window last set with `orei_rs232.set_pip_window`.
 
 ## Actions
 
@@ -135,6 +151,22 @@ data:
   borders: true
   border_color: white
 ```
+
+### `orei_rs232.swap_windows`
+
+Exchanges the sources of two windows. Both must exist in the current display mode. The windows are read first, so a change made with the remote is not undone.
+
+```yaml
+action: orei_rs232.swap_windows
+data:
+  config_entry_id: <your OREI entry>
+  first: 1
+  second: 2
+```
+
+### `orei_rs232.save_preset` / `orei_rs232.delete_preset`
+
+See [Layout presets](#layout-presets).
 
 ### `orei_rs232.set_pip_window`
 
@@ -176,7 +208,7 @@ logger:
     custom_components.orei_rs232: debug
 ```
 
-Diagnostics are available from the device page. The serial port URL is redacted in them.
+Diagnostics are available from the device page. They include the last 50 lines sent and received, which helps when your firmware answers differently from the one this integration was written against. The serial port URL is redacted in them.
 
 ## Adding a model
 

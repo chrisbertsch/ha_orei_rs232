@@ -21,9 +21,14 @@ async def async_setup_entry(
 ) -> None:
     """Set up buttons."""
     coordinator = entry.runtime_data
+    model = coordinator.device.model
+    entities: list[OreiEntity] = []
     # Factory reset is deliberately not exposed; use the send_command action.
-    if "reboot" in coordinator.device.model.command_set.actions:
-        async_add_entities([OreiRebootButton(coordinator)])
+    if "reboot" in model.command_set.actions:
+        entities.append(OreiRebootButton(coordinator))
+    if "window_input" in model.command_set.settings and model.windows >= 2:
+        entities.append(OreiSwapWindowsButton(coordinator))
+    async_add_entities(entities)
 
 
 class OreiRebootButton(OreiEntity, ButtonEntity):
@@ -41,3 +46,21 @@ class OreiRebootButton(OreiEntity, ButtonEntity):
     async def async_press(self) -> None:
         """Reboot."""
         await self.device.action("reboot")
+
+
+class OreiSwapWindowsButton(OreiEntity, ButtonEntity):
+    """Exchange the sources of windows 1 and 2 (e.g. promote the PIP window)."""
+
+    _attr_translation_key = "swap_windows"
+    # Available only in display modes that have a second window.
+    _setting_key = "window_input"
+    _setting_index = 2
+
+    def __init__(self, coordinator: OreiCoordinator) -> None:
+        """Initialize the button."""
+        super().__init__(coordinator, "swap_windows")
+
+    @orei_command
+    async def async_press(self) -> None:
+        """Swap windows 1 and 2."""
+        await self.device.swap_windows(1, 2)

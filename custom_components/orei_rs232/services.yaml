@@ -152,3 +152,51 @@ set_layout:
             - "middle"
             - "large"
             - "custom"
+
+swap_windows:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: orei_rs232
+    first:
+      default: 1
+      selector:
+        number:
+          min: 1
+          max: 4
+          mode: box
+    second:
+      default: 2
+      selector:
+        number:
+          min: 1
+          max: 4
+          mode: box
+
+save_preset:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: orei_rs232
+    name:
+      required: true
+      example: "Game night"
+      selector:
+        text:
+
+delete_preset:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: orei_rs232
+    name:
+      required: true
+      example: "Game night"
+      selector:
+        text:
