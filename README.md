@@ -24,18 +24,26 @@ Want another model? Open a [model request](https://github.com/chrisbertsch/ha_or
   - a USB-to-RS-232 adapter on the Home Assistant host,
   - a serial-over-TCP server (`socket://host:port`)
 
+<!-- ha-marketplace:exclude-start -->
 ## Installation
 
-### Home Assistant Marketplace (custom repository)
+[![Open your Home Assistant instance and open this repository in the Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=chrisbertsch&repository=ha_orei_rs232&category=integration)
+
+The button opens this repository in your own Home Assistant and offers to add it to the Marketplace.
+
+### Marketplace (custom repository)
 
 1. Go to **Settings → Marketplace**.
 2. In the upper-right corner, select **Add from link**.
 3. Enter `chrisbertsch/ha_orei_rs232` (or the full GitHub URL) and select **Add**. If asked for a type, choose **Integration**.
 4. Open **OREI RS-232** in the list and install it. If the Marketplace says a restart is needed, use the repair under **Settings → System → Repairs**.
 
+Adding a repository from a link needs the Marketplace to be connected to GitHub; it asks you to connect if it isn't yet.
+
 ### Manual
 
 Copy the `custom_components/orei_rs232` folder into the `custom_components/` folder of your Home Assistant configuration, then restart Home Assistant.
+<!-- ha-marketplace:exclude-end -->
 
 ## Wiring
 

@@ -31,11 +31,12 @@ custom_components/orei_rs232/
   brand/icon.png, logo.svg  # Original artwork (generic multiviewer) — never use OREI's logo
 tests/
   sim.py               # UHD-401MV simulator on a pty (mimics firmware 1.10.03 replies)
-  test_integration.py  # Real HA instance via pytest-homeassistant-custom-component
+  conftest.py          # Autouse: fail on HA "Detected that custom integration…" reports
+  test_integration.py  # Real HA instance via pytest-homeassistant
   test_model_contract.py  # Every model has translations, KNOWN entries and set_layout fields
 docker/                # Dev HA instance with the integration mounted
 .github/workflows/
-  validate.yml         # HACS validation, hassfest, ruff, tests
+  validate.yml         # HACS validation, hassfest, ruff, tests (push, PR, nightly, manual)
   release.yml          # workflow_dispatch: bump manifest version, tag, GitHub release
 ```
 
@@ -79,6 +80,12 @@ These are stored in `entry.options` as `input_1`…`input_N`. `coordinator.input
 ### set_layout
 `OreiDevice.set_layout()` first validates the whole request against the target mode (`_plan_layout`) and raises `ValueError` before sending anything. It then sets the mode (if it differs), reads the mode's settings, and writes only the values that differ.
 
+### Actions
+`send_command`, `set_pip_window` and `set_layout` are registered once in `async_setup` (hence `CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)`) and never removed, per HA's guidance. `_loaded_entry()` resolves `config_entry_id` at call time and accepts only an entry in `ConfigEntryState.LOADED`. A call for a disabled, failed or unloaded entry raises `ServiceValidationError` (`entry_not_loaded`) instead of reaching a disconnected device.
+
+### Reconfigure
+The reconfigure flow unloads the entry to free the port for its connection test, so the update listener (options only: poll interval, input names) is gone by the time it calls `async_update_reload_and_abort`. That is why it can reload from the flow without HA's "has an update listener and should use it for scheduling a reload" report. If the flow ever stops unloading first, move the reload into the listener instead.
+
 ### Repair issue
 If setup fails (`ConfigEntryNotReady`), the time of the first failure is recorded in `hass.data[DOMAIN][entry_id]`. Once the device has been unreachable for longer than `OFFLINE_GRACE_SECONDS` (120 s), a non-fixable `device_offline` issue is created. Successful setup and entry removal clear it.
 
@@ -88,9 +95,15 @@ If setup fails (`ConfigEntryNotReady`), the time of the first failure is recorde
 ## Tooling
 
 - Python 3.14 (HA 2026.11+).
-- Tests: `pip install pytest-homeassistant-custom-component==0.13.375 serialx==1.15.1`, then `python -m pytest tests/ -v`. That plugin version runs HA 2026.10.4, which already has everything the integration uses (probatio, SerialPortSelector).
+- Tests: `pip install pytest-homeassistant==2026.12.1 serialx==1.15.1` into `.venv`, then `python -m pytest tests/ -v`.
+  - `pytest-homeassistant` is HA's official test package, versioned in lockstep with HA; it pins `homeassistant`, `pytest` and `pytest-asyncio`, so it is the only test pin to bump. Its `hass` fixture enables custom integrations by default. Import helpers from `pytest_homeassistant.common`.
+  - Do **not** install the discontinued `pytest-homeassistant-custom-component` alongside it (overlapping fixtures; its last release pins HA 2026.10.4).
+  - Keep `addopts = "-p no:respx"` and `pythonpath = ["."]` in `pyproject.toml` (from the package README; without the first the plugin fails to start).
+  - The tests mock HA's `usb` and `esphome` integrations, so only `serialx` (a `usb` requirement) is installed separately. Take its version from `homeassistant/components/usb/manifest.json` of the HA release being tested.
+  - `tests/conftest.py` fails any test during which HA logs a "Detected that custom integration 'orei_rs232' …" deprecation report. CI runs nightly, so new HA deprecations show up before they become breakages.
+- serialx: users get the version their HA ships (HA 2026.11.0 and 2026.12.1 both ship 1.15.1). If the minimum HA version is lowered, check that every serialx API used (`open_serial_connection`, `SerialStreamWriter`, `SerialException`) exists in that release's serialx, or the integration fails to import.
 - Lint: `ruff check custom_components/ tests/` and `ruff format` (config in `pyproject.toml`).
-- hassfest rejects the `connectivity` manifest key for custom integrations. Leave it out.
+- hassfest locally (Docker isn't usable here): shallow-clone `home-assistant/core` at the tested tag, `pip install -c homeassistant/package_constraints.txt -r requirements.txt pipdeptree tqdm ruff` and `pip install --no-deps -e packages/hassfest` in a separate venv, then `python -m script.hassfest --action validate --integration-path <repo>/custom_components/orei_rs232`. Check for warnings too: an unknown `connectivity` value is only a warning in hassfest but an error in `hacs/action`.
 
 ## Strings / translations
 
@@ -102,4 +115,13 @@ Copy `custom_components/orei_rs232/` to `<ha-config>/custom_components/orei_rs23
 
 ## Releasing
 
-Run the **Release** workflow (workflow_dispatch) with a semver version. The Marketplace picks up new GitHub releases.
+Run the **Release** workflow (workflow_dispatch) with a semver version. The Marketplace takes the version from the latest **published GitHub Release** (a tag alone is not enough), and it must match `manifest.json` `version`. `hacs.json` `homeassistant` is the minimum HA version; the Marketplace won't offer a release to older installs.
+
+## Distribution (Marketplace)
+
+Since HA 2026.11 the built-in **Marketplace** (Settings → Marketplace) replaces standalone HACS: same catalog (`hacs/default`), same `hacs.json`, same CI checks (`hacs/action` with `category: integration`, plus hassfest). The minimum is 2026.11, so the README has no HACS install steps. This repo is not in the default catalog: users add it with **Add from link** or the README's `hacs_repository` My-link badge.
+
+- **README**: GitHub-only parts (badge, install steps) sit between `<!-- ha-marketplace:exclude-start -->` and `<!-- ha-marketplace:exclude-end -->`; the Marketplace omits them when it shows the README.
+- **manifest `categories`** (1–3, for Marketplace filtering): `media_entertainment.tv_streaming`, the same as core's `lg_tv_rs232`. **`connectivity`**: `serial` (local port, ESPHome serial proxy or serial-over-TCP all reach the device's serial port), as in `denon_rs232` / `lg_tv_rs232`. Valid values are in `homeassistant/generated/integration_categories.json` and `integration_connectivity.json`; `hacs/action` fails on unknown ones.
+- **`hacs/action`**: don't set `REPOSITORY_REF`. On pull requests `github.ref_name` is `<n>/merge`, which the action can't look up; it resolves the ref itself.
+- **Serial port in use**: the port is stored under `entry.data["device"]` (`CONF_DEVICE`), one of the keys HA's serial port list (`homeassistant/components/usb/consumers.py`) reads to show the port as used by this integration. Don't rename it.

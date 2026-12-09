@@ -5,6 +5,11 @@ on:
     branches:
       - main
   pull_request:
+  schedule:
+    # Nightly, as the HACS docs recommend: catches catalog/validation rule
+    # changes and HA deprecations between pushes.
+    - cron: "0 6 * * *"
+  workflow_dispatch:
 
 jobs:
   hacs:
@@ -17,8 +22,6 @@ jobs:
         uses: hacs/action@main
         with:
           category: integration
-        env:
-          REPOSITORY_REF: ${{ github.ref_name }}
 
   hassfest:
     name: Hassfest
@@ -56,7 +59,10 @@ jobs:
           python-version: "3.14"
 
       - name: Install test dependencies
-        run: pip install pytest-homeassistant-custom-component==0.13.375 serialx==1.15.1
+        # pytest-homeassistant is HA's official test package and pins the HA
+        # release. serialx is a requirement of HA's usb integration, which the
+        # tests mock; keep it at the version that HA release pins.
+        run: pip install pytest-homeassistant==2026.12.1 serialx==1.15.1
 
       - name: Run tests
         run: python -m pytest tests/ -v

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import time
 
+from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import CONF_DEVICE, CONF_MODEL, Platform
 from homeassistant.core import (
     HomeAssistant,
@@ -99,7 +100,13 @@ def _loaded_entry(hass: HomeAssistant, call: ServiceCall) -> OreiConfigEntry:
     entry: OreiConfigEntry | None = hass.config_entries.async_get_entry(
         call.data[ATTR_CONFIG_ENTRY_ID]
     )
-    if entry is None or entry.domain != DOMAIN or not hasattr(entry, "runtime_data"):
+    # Only a loaded entry has a running device; a disabled, failed or
+    # unloaded one must not be reached by an action.
+    if (
+        entry is None
+        or entry.domain != DOMAIN
+        or entry.state is not ConfigEntryState.LOADED
+    ):
         raise ServiceValidationError(
             translation_domain=DOMAIN, translation_key="entry_not_loaded"
         )

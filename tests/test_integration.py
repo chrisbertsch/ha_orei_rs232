@@ -6,7 +6,7 @@ from homeassistant.const import CONF_DEVICE, CONF_MODEL
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import entity_registry as er
 import pytest
-from pytest_homeassistant_custom_component.common import MockModule, mock_integration
+from pytest_homeassistant.common import MockModule, mock_integration
 
 from custom_components.orei_rs232.const import DOMAIN
 
@@ -531,7 +531,7 @@ async def test_input_names_layout_volume(hass):
 
 async def test_offline_repair_issue(hass):
     from homeassistant.helpers import issue_registry as ir
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from pytest_homeassistant.common import MockConfigEntry
 
     from custom_components.orei_rs232.const import CONF_BAUDRATE
 
