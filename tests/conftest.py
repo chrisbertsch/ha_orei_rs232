@@ -1,14 +1,30 @@
-"""Shared test fixtures for the OREI integration test suite."""
+"""Shared test fixtures for the OREI integration test suite.
+
+pytest-homeassistant's ``hass`` fixture enables custom integrations by
+default, so no ``enable_custom_integrations`` fixture is needed.
+"""
+
+import logging
 
 import pytest
 
 
 @pytest.fixture(autouse=True)
-def auto_enable_custom_integrations(request):
-    """Load custom_components/orei_rs232 in every test that uses Home Assistant.
+def no_deprecation_reports(caplog):
+    """Fail the test if HA reports deprecated usage by this integration.
 
-    Pure pyorei tests (no ``hass`` fixture) skip this, so they do not start
-    a Home Assistant instance.
+    HA logs "Detected that custom integration 'orei_rs232' ..." when the
+    integration uses something deprecated, so new deprecations show up in CI
+    (which also runs nightly) before they become breakages.
     """
-    if "hass" in request.fixturenames:
-        request.getfixturevalue("enable_custom_integrations")
+    yield
+    # caplog.records only holds the current (teardown) phase; check setup + call.
+    records = caplog.get_records("setup") + caplog.get_records("call")
+    reports = [
+        record.getMessage()
+        for record in records
+        if record.levelno >= logging.WARNING
+        and "custom integration 'orei_rs232'" in record.getMessage()
+        and "Detected" in record.getMessage()
+    ]
+    assert not reports, reports

@@ -4,10 +4,16 @@
   "after_dependencies": [
     "esphome"
   ],
+  "categories": [
+    "media_entertainment.tv_streaming"
+  ],
   "codeowners": [
     "@chrisbertsch"
   ],
   "config_flow": true,
+  "connectivity": [
+    "serial"
+  ],
   "dependencies": [
     "usb"
   ],
