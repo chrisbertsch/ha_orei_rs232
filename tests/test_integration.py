@@ -3,7 +3,9 @@ from unittest.mock import patch
 
 from homeassistant import config_entries
 from homeassistant.const import CONF_DEVICE, CONF_MODEL
+from homeassistant.core import Context
 from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.exceptions import Unauthorized
 from homeassistant.helpers import entity_registry as er
 import pytest
 from pytest_homeassistant.common import MockModule, mock_integration
@@ -41,7 +43,7 @@ async def _settle(hass):
         await hass.async_block_till_done()
 
 
-async def test_flow_and_entities(hass):
+async def test_flow_and_entities(hass, hass_read_only_user):
     sim = Sim()
     if True:
         result = await hass.config_entries.flow.async_init(
@@ -233,6 +235,15 @@ async def test_flow_and_entities(hass):
         return_response=True,
     )
     assert resp == {"response": ["4x1 HDMI Multiviewer"]}
+    # raw commands (factory reset included) are for admins only
+    with pytest.raises(Unauthorized):
+        await hass.services.async_call(
+            DOMAIN,
+            "send_command",
+            {"config_entry_id": entry.entry_id, "command": "reset"},
+            blocking=True,
+            context=Context(user_id=hass_read_only_user.id),
+        )
 
     await hass.services.async_call(
         "media_player",
