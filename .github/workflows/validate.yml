@@ -11,6 +11,10 @@ on:
     - cron: "0 6 * * *"
   workflow_dispatch:
 
+# Read-only token: no job here writes to the repository.
+permissions:
+  contents: read
+
 jobs:
   hacs:
     name: HACS Validation
