@@ -86,6 +86,8 @@ These are stored in `entry.options` as `input_1`…`input_N`. `coordinator.input
 ### Actions
 `send_command`, `set_pip_window`, `set_layout`, `swap_windows`, `save_preset` and `delete_preset` are registered once in `async_setup` (hence `CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)`) and never removed, per HA's guidance. `_loaded_entry()` resolves `config_entry_id` at call time and accepts only an entry in `ConfigEntryState.LOADED`. A call for a disabled, failed or unloaded entry raises `ServiceValidationError` (`entry_not_loaded`) instead of reaching a disconnected device.
 
+`send_command` is registered with `async_register_admin_service`: it writes unfiltered text to the port (factory reset included), so non-admin users get `Unauthorized`. The HACS reviewer required this; keep any future raw or destructive action admin-only too.
+
 ### Reconfigure
 The reconfigure flow unloads the entry to free the port for its connection test, so the update listener (options only: poll interval, input names) is gone by the time it calls `async_update_reload_and_abort`. That is why it can reload from the flow without HA's "has an update listener and should use it for scheduling a reload" report. If the flow ever stops unloading first, move the reload into the listener instead.
 

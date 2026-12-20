@@ -22,6 +22,7 @@ from homeassistant.exceptions import (
     ServiceValidationError,
 )
 from homeassistant.helpers import config_validation as cv, issue_registry as ir
+from homeassistant.helpers.service import async_register_admin_service
 from homeassistant.helpers.typing import ConfigType
 import probatio
 
@@ -270,7 +271,9 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         await entry.runtime_data.async_request_refresh()
         return {"response": lines}
 
-    hass.services.async_register(
+    # Raw commands reach the device unfiltered (factory reset included): admins only
+    async_register_admin_service(
+        hass,
         DOMAIN,
         SERVICE_SEND_COMMAND,
         _send_command,

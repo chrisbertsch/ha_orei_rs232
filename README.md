@@ -184,7 +184,7 @@ data:
 
 ### `orei_rs232.send_command`
 
-Sends a raw RS-232 command and returns the lines the device answers with. `help!` lists every command the firmware knows. Factory reset (`reset!`) is only available this way.
+Sends a raw RS-232 command and returns the lines the device answers with. `help!` lists every command the firmware knows. Factory reset (`reset!`) is only available this way. Only administrators can call this action (automations and scripts are not affected).
 
 ```yaml
 action: orei_rs232.send_command
