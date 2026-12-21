@@ -100,11 +100,12 @@ If setup fails (`ConfigEntryNotReady`), the time of the first failure is recorde
 ## Tooling
 
 - Python 3.14 (HA 2026.11+).
-- Tests: `pip install pytest-homeassistant==2026.12.1 serialx==1.15.1` into `.venv`, then `python -m pytest tests/ -v`.
+- Tests: `pip install "pytest-homeassistant[bluetooth]==2026.12.1"` into `.venv`, then `python -m pytest tests/ -v`.
   - `pytest-homeassistant` is HA's official test package, versioned in lockstep with HA; it pins `homeassistant`, `pytest` and `pytest-asyncio`, so it is the only test pin to bump. Its `hass` fixture enables custom integrations by default. Import helpers from `pytest_homeassistant.common`.
+  - Keep the `[bluetooth]` extra: it pins `serialx` and `habluetooth` to the versions that HA release ships. Without it pip installs the newest `habluetooth`, and 10.x removed a function the package's autouse fixture patches, so every test errored.
   - Do **not** install the discontinued `pytest-homeassistant-custom-component` alongside it (overlapping fixtures; its last release pins HA 2026.10.4).
   - Keep `addopts = "-p no:respx"` and `pythonpath = ["."]` in `pyproject.toml` (from the package README; without the first the plugin fails to start).
-  - The tests mock HA's `usb` and `esphome` integrations, so only `serialx` (a `usb` requirement) is installed separately. Take its version from `homeassistant/components/usb/manifest.json` of the HA release being tested.
+  - The tests mock HA's `usb` and `esphome` integrations, so `serialx` (a `usb` requirement) comes from the `[bluetooth]` extra rather than from HA itself.
   - `tests/conftest.py` fails any test during which HA logs a "Detected that custom integration 'orei_rs232' …" deprecation report. CI runs nightly, so new HA deprecations show up before they become breakages.
 - serialx: users get the version their HA ships (HA 2026.11.0 and 2026.12.1 both ship 1.15.1). If the minimum HA version is lowered, check that every serialx API used (`open_serial_connection`, `SerialStreamWriter`, `SerialException`) exists in that release's serialx, or the integration fails to import.
 - Lint: `ruff check custom_components/ tests/` and `ruff format` (config in `pyproject.toml`).

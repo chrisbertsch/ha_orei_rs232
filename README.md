@@ -227,7 +227,7 @@ All protocol knowledge lives in `custom_components/orei_rs232/pyorei/`, which ha
 
 ```bash
 python3.14 -m venv .venv && source .venv/bin/activate
-pip install pytest-homeassistant-custom-component==0.13.375 serialx==1.15.1 ruff
+pip install "pytest-homeassistant[bluetooth]==2026.12.1" ruff
 python -m pytest tests/ -v
 ruff check custom_components/ tests/
 ```

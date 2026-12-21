@@ -64,9 +64,10 @@ jobs:
 
       - name: Install test dependencies
         # pytest-homeassistant is HA's official test package and pins the HA
-        # release. serialx is a requirement of HA's usb integration, which the
-        # tests mock; keep it at the version that HA release pins.
-        run: pip install pytest-homeassistant==2026.12.1 serialx==1.15.1
+        # release. The bluetooth extra pins serialx and habluetooth to the
+        # versions that release ships; without it pip takes the newest
+        # habluetooth, which can break the package's own fixtures.
+        run: pip install "pytest-homeassistant[bluetooth]==2026.12.1"
 
       - name: Run tests
         run: python -m pytest tests/ -v
