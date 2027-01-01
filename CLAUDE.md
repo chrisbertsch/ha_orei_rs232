@@ -125,7 +125,7 @@ Run the **Release** workflow (workflow_dispatch) with a semver version. `manifes
 
 ## Distribution (Marketplace)
 
-Since HA 2026.11 the built-in **Marketplace** (Settings → Marketplace) replaces standalone HACS: same catalog (`hacs/default`), same `hacs.json`, same CI checks (`hacs/action` with `category: integration`, plus hassfest). The minimum is 2026.11, so the README has no HACS install steps. This repo is not in the default catalog: users add it with **Add from link** or the README's `hacs_repository` My-link badge.
+Since HA 2026.11 the built-in **Marketplace** (Settings → Marketplace) replaces standalone HACS: same catalog (`hacs/default`), same `hacs.json`, same CI checks (`hacs/action` with `category: integration`, plus hassfest). The minimum is 2026.11, so the README has no HACS install steps. This repo has been in the default catalog since 2026-12-28 (hacs/default#16198): users find it by searching the Marketplace or with the README's `hacs_repository` My-link badge. Renaming or moving the repo means updating its entry in `hacs/default`.
 
 - **README**: GitHub-only parts (badge, install steps) sit between `<!-- ha-marketplace:exclude-start -->` and `<!-- ha-marketplace:exclude-end -->`; the Marketplace omits them when it shows the README.
 - **manifest `categories`** (1–3, for Marketplace filtering): `media_entertainment.tv_streaming`, the same as core's `lg_tv_rs232`. **`connectivity`**: `serial` (local port, ESPHome serial proxy or serial-over-TCP all reach the device's serial port), as in `denon_rs232` / `lg_tv_rs232`. Valid values are in `homeassistant/generated/integration_categories.json` and `integration_connectivity.json`; `hacs/action` fails on unknown ones.
